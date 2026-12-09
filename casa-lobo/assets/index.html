@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Casa Lobo</title>
+<style>
+  :root { --ink:#f1f4f8; --dim:rgba(241,244,248,.7); --faint:rgba(241,244,248,.38); --sky:#8fd3ff; --gold:#e8c27a; --glass:rgba(12,18,30,.62); --line:rgba(150,215,255,.26); }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { width:100%; height:100%; overflow:hidden; background:#05060a; color:var(--ink);
+    font-family:"Helvetica Neue","Noto Sans","Noto Sans CJK SC",Roboto,Arial,sans-serif; }
+  #wall,#wall2 { position:fixed; inset:0; will-change:opacity; background-size:cover; background-position:center; transition:opacity 2.2s ease; }
+  #wall2 { opacity:0; }
+  #veil { position:fixed; inset:0; transition:opacity .6s ease, background .6s ease;
+    background:radial-gradient(58% 72% at 50% 47%, rgba(5,6,12,.34), rgba(5,6,12,.88) 78%); }
+  body.L-gallery #veil { opacity:0; }
+  body.space #veil { background:rgba(5,7,13,.84); }
+  body.night #veil { background:radial-gradient(58% 72% at 50% 47%, rgba(3,4,8,.6), rgba(3,4,8,.95) 78%); }
+  .lv { position:fixed; inset:0; display:none; }
+  .lv.on { display:block; animation:lvin .28s ease both; }
+  @keyframes lvin { from { opacity:0; } to { opacity:1; } }
+  .cap { font-size:.92vw; letter-spacing:.3em; text-transform:uppercase; color:var(--sky); }
+
+  /* ---------- main: orbit ---------- */
+  #sats { position:absolute; left:3vw; top:4vh; display:flex; gap:2.6vw; text-shadow:0 .1vw .8vw rgba(0,0,0,.8); }
+  .sat .n { font-size:.9vw; letter-spacing:.24em; text-transform:uppercase; color:var(--dim); }
+  .sat .t { font-size:2vw; font-weight:300; }
+  #core { position:absolute; left:50%; top:46%; transform:translate(-50%,-50%); text-align:center; width:34vw; }
+  #date { font-size:1.15vw; letter-spacing:.38em; text-transform:uppercase; color:var(--dim); }
+  #clock { font-size:9vw; font-weight:100; letter-spacing:-.03em; line-height:1.05; text-shadow:0 0 3vw rgba(120,200,255,.5); }
+  #quote { margin:.6vh auto 0; padding:.8vh 1vw; border-radius:1vw; border:.12vw solid transparent; max-width:30vw; transition:all .2s; }
+  #quote.f { border-color:var(--ink); background:rgba(10,16,28,.6); box-shadow:0 0 2.4vw rgba(120,200,255,.5); }
+  #qtext { font:italic 1.42vw/1.35 Georgia,"Noto Serif","Songti SC","Noto Serif CJK SC",serif; }
+  #qtext.cjk { font-style:normal; letter-spacing:.06em; font-size:1.55vw; }
+  #qby { margin-top:.5vh; font-size:.82vw; letter-spacing:.2em; color:var(--gold); text-transform:uppercase; }
+  .ring { position:absolute; left:50%; top:46%; border:.07vw solid rgba(150,215,255,.26); border-radius:50%; transform:translate(-50%,-50%); }
+  #orbit { position:absolute; left:50%; top:46%; width:0; height:0; }
+  .pl { position:absolute; left:-8.5vh; top:-8.5vh; width:17vh; height:17vh; border-radius:50%; background:#16181f center/78% no-repeat;
+    box-shadow:0 0 0 .1vw rgba(255,255,255,.3), 0 .6vw 1.2vw rgba(0,0,0,.5); will-change:transform;
+    transition:transform .26s cubic-bezier(.2,.8,.2,1), opacity .26s;
+    display:flex; align-items:center; justify-content:center; text-align:center; font-size:.85vw; font-weight:600; }
+  .pl.icon { background-size:52%; }
+  .pl.full { background-size:auto 104%; }
+  .pl.f { box-shadow:0 0 0 .22vw #fff, 0 0 2.2vw rgba(120,200,255,.9); }
+  .pl svg { width:46%; height:46%; }
+  #plname { position:absolute; left:50%; top:calc(46% + 42.6vh); transform:translateX(-50%); text-align:center; white-space:nowrap; text-shadow:0 .1vw .8vw #000; }
+  #plname b { display:block; font-size:1.5vw; font-weight:400; }
+  #plname span { font-size:.88vw; color:var(--dim); letter-spacing:.06em; }
+  #signals { position:absolute; right:2.6vw; top:19vh; width:20vw; }
+  .sig { border-left:.16vw solid rgba(150,215,255,.75); padding:.7vh 0 .7vh .9vw; margin-bottom:1.7vh; font-size:1.02vw; line-height:1.3;
+    background:linear-gradient(90deg, rgba(8,16,32,.62), transparent); }
+  .sig small { display:block; color:var(--sky); letter-spacing:.2em; font-size:.74vw; text-transform:uppercase; margin-bottom:.3vh; }
+  #mhint { position:absolute; left:3vw; bottom:3vh; font-size:.82vw; letter-spacing:.22em; text-transform:uppercase; color:var(--faint); }
+  #credit { position:absolute; right:3vw; bottom:3vh; font-size:.8vw; color:var(--faint); max-width:40vw; text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+  /* ---------- gallery ---------- */
+  #gbar { position:absolute; left:50%; bottom:5vh; transform:translateX(-50%); display:flex; gap:.8vw; padding:.8vw; border-radius:3vw;
+    background:rgba(8,12,20,.62); border:.07vw solid var(--line); transition:opacity .8s; }
+  #gbar.idle { opacity:0; }
+  .pill { padding:1vh 1.5vw; border-radius:3vw; font-size:.95vw; letter-spacing:.2em; text-transform:uppercase; color:var(--dim);
+    border:.12vw solid transparent; white-space:nowrap; }
+  .pill.sel { background:rgba(241,244,248,.16); color:#fff; }
+  .pill.f { border-color:#fff; color:#fff; box-shadow:0 0 1.6vw rgba(120,200,255,.7); }
+  #gcap { position:absolute; left:3vw; top:4vh; max-width:50vw; font-size:1.05vw; text-shadow:0 .1vw .8vw #000; transition:opacity .8s; }
+  #gcap.idle { opacity:0; }
+  #gcap b { display:block; font:400 1.7vw Georgia,serif; margin-top:.4vh; }
+
+  /* ---------- spaces ---------- */
+  .space-lv { padding:11vh 5vw 6vh; }
+  #tabs { position:fixed; left:50%; top:3.4vh; transform:translateX(-50%); display:flex; gap:.6vw; opacity:0; transition:opacity .4s; }
+  body.space #tabs { opacity:1; }
+  #tabs div { padding:.8vh 1.3vw; border-radius:3vw; font-size:.82vw; letter-spacing:.24em; text-transform:uppercase;
+    background:rgba(18,24,36,.6); border:.07vw solid rgba(255,255,255,.16); color:var(--dim); }
+  #tabs div.on { background:#fff; color:#111; }
+  #mini { position:fixed; left:3vw; top:3vh; font-size:1.7vw; font-weight:200; opacity:0; transition:opacity .4s; }
+  body.space #mini { opacity:1; }
+  .glass { background:var(--glass); border:.07vw solid var(--line); border-radius:1.2vw; box-shadow:inset 0 .07vw 0 rgba(255,255,255,.1), 0 1.4vw 3.4vw rgba(0,0,0,.4); }
+  .it { border:.14vw solid transparent; transition:transform .15s, border-color .15s, box-shadow .15s; }
+  .it.f { border-color:#fff; box-shadow:0 0 2.2vw rgba(120,200,255,.75); transform:scale(1.025); }
+
+  /* world */
+  #worldgrid { display:grid; grid-template-columns:1.25fr 1fr 1fr; grid-template-rows:1fr 1fr; gap:1.2vw; height:74vh; }
+  .story { position:relative; overflow:hidden; background-image:linear-gradient(135deg,#1c2740,#0c111c); padding:1.2vw 1.3vw; display:flex; flex-direction:column; justify-content:flex-end; background-size:cover; background-position:center; }
+  .story.lead { grid-row:span 2; }
+  .story .shade { position:absolute; inset:0; background:linear-gradient(180deg, rgba(6,8,14,.1) 0%, rgba(6,8,14,.55) 45%, rgba(6,8,14,.95) 100%); }
+  .story .src, .story .ttl { position:relative; }
+  .story .src { font-size:.78vw; letter-spacing:.22em; text-transform:uppercase; color:var(--sky); }
+  .story .ttl { font:400 1.32vw/1.25 Georgia,"Noto Serif","Songti SC",serif; margin-top:.5vh; }
+  .story.lead .ttl { font-size:2.3vw; }
+  .story.lead .dsc { position:relative; font-size:1.05vw; line-height:1.4; color:var(--dim); margin-top:1vh; }
+
+  /* watch */
+  #wbar { display:flex; gap:.4vw; align-items:center; flex-wrap:nowrap; }
+  .wp { padding:.7vh .85vw; border-radius:3vw; font-size:.72vw; letter-spacing:.13em; text-transform:uppercase; white-space:nowrap; color:var(--dim);
+    background:rgba(18,24,36,.6); border:.12vw solid transparent; }
+  .wp.sel { background:rgba(241,244,248,.22); color:#fff; }
+  .wp.f { border-color:#fff; color:#fff; box-shadow:0 0 1.4vw rgba(120,200,255,.7); }
+  .wsep { width:.8vw; flex:none; }
+  #wdet { height:14vh; margin:1.4vh 0 1vh; overflow:hidden; }
+  #wdet b { font:400 1.75vw Georgia,"Noto Serif","Songti SC",serif; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #wdet small { display:block; color:var(--sky); font-size:.78vw; letter-spacing:.16em; text-transform:uppercase; margin:.4vh 0; }
+  #wdet p { font-size:.95vw; line-height:1.4; color:var(--dim); max-width:74vw; max-height:2.8em; overflow:hidden; }
+  .wlab { font-size:.68vw; letter-spacing:.2em; text-transform:uppercase; color:var(--faint); margin-right:.3vw; }
+  #wview { height:64vh; overflow:hidden; padding:.7vw; margin:-.7vw; }
+  #wrows { transition:transform .22s ease; will-change:transform; }
+  .wrow { height:17.2vw; }
+  .wt { font-size:.9vw; letter-spacing:.24em; text-transform:uppercase; color:var(--sky); height:2.2vw; }
+  .wstrip { display:flex; gap:1vw; transition:transform .2s ease; will-change:transform; }
+  .poster { width:9vw; height:13.5vw; border-radius:.7vw; background:#1a1f2b center/cover; position:relative; overflow:hidden; flex:none;
+    border:.14vw solid transparent; }
+  .poster.f { border-color:#fff; box-shadow:0 0 2vw rgba(120,200,255,.8); transform:scale(1.04); z-index:2; }
+  .poster .pt { position:absolute; left:0; right:0; bottom:0; padding:.5vw .6vw; font-size:.82vw; background:linear-gradient(0deg, rgba(0,0,0,.9), transparent); }
+  .poster .pb { position:absolute; right:.35vw; top:.35vw; padding:.15vw .45vw; border-radius:.5vw; font-size:.6vw; letter-spacing:.08em; text-transform:uppercase; font-style:normal; color:#fff; background:rgba(8,12,20,.82); border:.06vw solid rgba(255,255,255,.35); }
+  .poster .pb.wl { top:1.75vw; color:#ffd166; border-color:#ffd166; }
+  .poster .pb[style*="none"] + .pb.wl { top:.35vw; }
+  .sig, .story .ttl, .poster .pt, .bub { overflow-wrap:anywhere; }
+  .poster .pt small { display:block; color:var(--sky); font-size:.68vw; letter-spacing:.14em; text-transform:uppercase; }
+  .empty { padding:5vh 3vw; font-size:1.4vw; line-height:1.5; color:var(--dim); max-width:56vw; }
+  .empty b { color:#fff; font-weight:400; }
+
+  /* house */
+  #housegrid { display:grid; grid-template-columns:repeat(5,1fr); gap:1.1vw; }
+  .key { height:19vh; padding:1.3vw; display:flex; flex-direction:column; justify-content:space-between; }
+  .key svg { width:2.6vw; height:2.6vw; stroke:var(--sky); fill:none; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+  .key b { font-size:1.35vw; font-weight:400; display:block; }
+  .key span { font-size:.84vw; color:var(--dim); }
+  .key.soon { opacity:.55; }
+
+  /* claude */
+  #claudebox { display:flex; gap:3vw; align-items:center; height:70vh; }
+  #cmdline { flex:1; padding:2.2vw 2.4vw; }
+  #cmdline .say { font-size:2vw; font-weight:300; margin:1.6vh 0; }
+  #cmdline .say span { color:var(--faint); }
+  #cmdline p { font-size:1.05vw; color:var(--dim); line-height:1.5; }
+  #love { width:26vw; text-align:center; }
+  #love svg { width:9vw; height:9vw; }
+  #love .l1 { font:italic 1.5vw Georgia,serif; margin-top:1.6vh; }
+  #love .l2 { font-size:.82vw; letter-spacing:.24em; color:var(--faint); text-transform:uppercase; margin-top:.8vh; }
+  .btn { display:inline-block; margin-top:2.4vh; padding:1.2vh 2vw; border-radius:3vw; font-size:1vw; letter-spacing:.22em; text-transform:uppercase; background:rgba(241,244,248,.12); }
+
+  /* overlays */
+  .ov { position:fixed; inset:0; background:rgba(4,6,10,.93); display:none; padding:7vh 6vw; }
+  .ov.on { display:flex; gap:4vw; align-items:center; }
+  .ov .tx { flex:1; }
+  .ov .src { color:var(--sky); letter-spacing:.2em; text-transform:uppercase; font-size:1.05vw; }
+  .ov h1 { font:400 2.9vw/1.2 Georgia,"Noto Serif","Songti SC",serif; margin:1.4vh 0 2vh; }
+  .ov p { font-size:1.4vw; line-height:1.55; color:var(--dim); max-height:44vh; overflow:hidden; }
+  .ov .qr { width:22vw; text-align:center; font-size:.95vw; color:var(--dim); }
+  .ov .qr img { width:19vw; height:19vw; background:#fff; border-radius:1vw; padding:1vw; margin-bottom:1.2vh; }
+  .ov .close { position:absolute; right:6vw; bottom:5vh; font-size:.82vw; letter-spacing:.22em; color:var(--faint); text-transform:uppercase; }
+  #all.on { display:block; }
+  #all h2 { font-weight:300; font-size:2vw; margin-bottom:2.4vh; }
+  #grid { display:flex; flex-wrap:wrap; gap:1vw; }
+  .tile { width:13vw; height:7.3vw; border-radius:.9vw; background:#16181f center/cover no-repeat; position:relative; overflow:hidden; }
+  .tile.icon { background-size:34%; }
+  .tile .lab { position:absolute; left:0; right:0; bottom:0; padding:.5vw .7vw; font-size:.9vw; background:linear-gradient(0deg, rgba(0,0,0,.8), transparent); }
+  #banner { position:fixed; left:50%; top:9vh; transform:translateX(-50%); max-width:70vw; padding:2.2vh 3vw; border-radius:2vw; z-index:30; display:none;
+    background:rgba(8,12,20,.86); border:.1vw solid var(--line); font:300 2.6vw/1.25 Georgia,"Noto Serif","Songti SC",serif; text-align:center; animation:lvin .4s ease both; }
+  #banner small { display:block; font:400 .9vw "Helvetica Neue",Roboto,sans-serif; letter-spacing:.3em; text-transform:uppercase; color:var(--sky); margin-bottom:1vh; }
+  #party { position:fixed; inset:0; display:none; z-index:20; background:radial-gradient(70% 80% at 50% 50%, rgba(5,6,12,.15), rgba(5,6,12,.78)); }
+  body.party #party { display:block; }
+  body.party .lv, body.party #tabs, body.party #mini { display:none !important; }
+  body.party #veil { opacity:0; }
+  #phead { position:absolute; left:3vw; top:4vh; text-shadow:0 .1vw 1vw #000; }
+  #phead .t { font-size:1vw; letter-spacing:.5em; text-transform:uppercase; color:var(--gold); }
+  #pclock { font-size:5vw; font-weight:100; line-height:1.1; }
+  #pjoin { position:absolute; left:3vw; bottom:5vh; display:flex; gap:1.4vw; align-items:center; padding:1.2vw; border-radius:1.4vw; background:rgba(8,12,20,.72); border:.07vw solid var(--line); }
+  #pjoin img { width:11vw; height:11vw; background:#fff; border-radius:.8vw; padding:.6vw; }
+  #pjoin b { display:block; font-size:1.6vw; font-weight:400; margin-bottom:.6vh; }
+  #pjoin span { font-size:.95vw; color:var(--dim); line-height:1.5; display:block; max-width:17vw; }
+  #pqueue { position:absolute; right:3vw; top:4vh; width:24vw; }
+  #pqueue .q { padding:1vh 1vw; margin-top:1vh; border-left:.16vw solid var(--gold); background:linear-gradient(90deg, rgba(8,16,32,.7), transparent); font-size:1.1vw; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #pqueue .q small { display:block; color:var(--gold); font-size:.74vw; letter-spacing:.2em; text-transform:uppercase; }
+  #pwall { position:absolute; right:3vw; bottom:5vh; width:40vw; display:flex; flex-direction:column; align-items:flex-end; gap:1.2vh; }
+  .bub { max-width:38vw; padding:1.4vh 1.6vw; border-radius:1.6vw 1.6vw .3vw 1.6vw; background:rgba(241,244,248,.94); color:#10131a; font-size:1.5vw; line-height:1.3; animation:bubin .5s cubic-bezier(.2,1.2,.3,1) both; }
+  .bub small { display:block; font-size:.8vw; letter-spacing:.18em; text-transform:uppercase; color:#b0552f; margin-bottom:.3vh; }
+  @keyframes bubin { from { opacity:0; transform:translateY(3vh) scale(.9); } to { opacity:1; transform:none; } }
+  #pgreet { position:absolute; left:0; right:0; top:36vh; text-align:center; display:none; text-shadow:0 0 3vw rgba(0,0,0,.9); }
+  #pgreet.on { display:block; animation:greet 4.2s ease both; }
+  #pgreet small { display:block; font-size:1.2vw; letter-spacing:.6em; text-transform:uppercase; color:var(--gold); }
+  #pgreet b { font:italic 400 7vw Georgia,"Noto Serif","Songti SC",serif; }
+  @keyframes greet { 0% { opacity:0; transform:scale(.8); } 12% { opacity:1; transform:scale(1.04); } 20% { transform:scale(1); } 85% { opacity:1; } 100% { opacity:0; transform:scale(1.05); } }
+  #phint { position:absolute; left:50%; bottom:2vh; transform:translateX(-50%); font-size:.78vw; letter-spacing:.22em; text-transform:uppercase; color:var(--faint); }
+  #lights { position:fixed; inset:0; z-index:21; display:none; pointer-events:none; overflow:hidden; }
+  body.lights #lights { display:block; }
+  #lights i { position:absolute; width:80vw; height:80vw; border-radius:50%; will-change:transform,opacity; }
+  #lights i:nth-child(1) { left:-30vw; top:-35vw; background:radial-gradient(circle, rgba(255,45,149,.75) 0, transparent 60%); animation:la 2.3s ease-in-out infinite alternate; }
+  #lights i:nth-child(2) { right:-30vw; top:-30vw; background:radial-gradient(circle, rgba(40,160,255,.75) 0, transparent 60%); animation:lb 1.9s ease-in-out infinite alternate; }
+  #lights i:nth-child(3) { left:-20vw; bottom:-45vw; background:radial-gradient(circle, rgba(60,255,150,.6) 0, transparent 60%); animation:lb 2.9s ease-in-out infinite alternate-reverse; }
+  #lights i:nth-child(4) { right:-25vw; bottom:-45vw; background:radial-gradient(circle, rgba(255,200,40,.65) 0, transparent 60%); animation:la 1.6s ease-in-out infinite alternate-reverse; }
+  @keyframes la { 0% { transform:translate3d(0,0,0) scale(.8); opacity:.25; } 100% { transform:translate3d(22vw,12vw,0) scale(1.15); opacity:1; } }
+  @keyframes lb { 0% { transform:translate3d(0,0,0) scale(1.1); opacity:1; } 100% { transform:translate3d(-20vw,14vw,0) scale(.8); opacity:.2; } }
+  #photo { position:fixed; inset:0; z-index:23; display:none; background:#000 center/contain no-repeat; }
+  #photo span { position:absolute; left:3vw; bottom:4vh; padding:.8vh 1.4vw; border-radius:2vw; background:rgba(8,12,20,.7); font-size:1vw; letter-spacing:.2em; text-transform:uppercase; color:var(--gold); }
+  #game { position:fixed; left:50%; top:47%; transform:translate(-50%,-50%); z-index:24; display:none; text-align:center; min-width:52vw; max-width:86vw; padding:4vh 4vw;
+    border-radius:2vw; background:rgba(8,12,20,.9); border:.1vw solid var(--line); }
+  #game .gt { font-size:1vw; letter-spacing:.5em; text-transform:uppercase; color:var(--gold); }
+  #game .gw { font:600 5.4vw/1.3 "Courier New",monospace; letter-spacing:.28em; margin:2vh 0 1vh; padding-left:.28em; }
+  #game .gh { font:italic 1.5vw Georgia,serif; color:var(--dim); }
+  #game .gx { margin-top:1.6vh; font-size:1.3vw; letter-spacing:.3em; color:#ff8a7a; min-height:1.6em; }
+  #game .gs { margin-top:1.2vh; font-size:1vw; color:var(--sky); letter-spacing:.1em; }
+  #game .gi { margin-top:1.6vh; font-size:.85vw; letter-spacing:.2em; text-transform:uppercase; color:var(--faint); }
+  #snake { position:fixed; inset:0; z-index:26; display:none; background:#05070c; }
+  #toast { position:fixed; left:50%; bottom:9vh; transform:translateX(-50%); background:rgba(241,244,248,.96); color:#111; padding:1vh 1.6vw; border-radius:2vw; font-size:1.1vw; display:none; z-index:40; }
+  #keys { position:fixed; right:1vw; bottom:.6vh; font-size:.75vw; color:var(--faint); }
+</style>
+</head>
+<body class="L-main">
+<div id="wall"></div><div id="wall2"></div><div id="veil"></div>
+
+<div class="lv" id="gallery">
+  <div id="gcap"><span class="cap" id="gkind"></span><b id="gtitle"></b></div>
+  <div id="gbar"></div>
+</div>
+
+<div class="lv on" id="main">
+  <div id="sats"></div>
+  <div class="ring" style="width:66vh;height:66vh"></div>
+  <div class="ring" style="width:96vh;height:96vh;border-style:dashed;opacity:.45"></div>
+  <div id="core"><div id="date"></div><div id="clock"></div>
+    <div id="quote"><div id="qtext"></div><div id="qby"></div></div></div>
+  <div id="orbit"></div>
+  <div id="plname"><b></b><span></span></div>
+  <div id="signals"></div>
+  <div id="mhint">◀ ▶ spin · OK open · ▲ quote (◀ ▶ previous, next), then gallery · ▼ spaces</div>
+  <div id="credit"></div>
+</div>
+
+<div class="lv space-lv" id="world"><div id="worldgrid"></div></div>
+<div class="lv space-lv" id="watch"><div id="wbar"></div><div id="wdet"></div><div id="wview"><div id="wrows"></div></div></div>
+<div class="lv space-lv" id="house"><div id="housegrid"></div></div>
+<div class="lv space-lv" id="claude"><div id="claudebox"></div></div>
+
+<div id="mini"></div><div id="tabs"></div>
+<div class="ov" id="info"><div class="tx"><div class="src"></div><h1></h1><p></p></div><div class="qr"><img alt=""><div></div></div><div class="close">OK or Back to close</div></div>
+<div class="ov" id="all"><h2>All apps</h2><div id="grid"></div></div>
+<div id="party"><div id="phead"><div class="t">Casa Lobo · Party</div><div id="pclock"></div></div>
+  <div id="pqueue"></div><div id="pgreet"><small>Welcome</small><b></b></div><div id="pwall"></div>
+  <div id="pjoin"><img alt=""><div><b>Join the party</b><span>Scan with your phone. Say hi, write on the wall, or request a song.</span></div></div>
+  <div id="phint">OK plays the next song · Back ends the party · text the TV: lights, word game, a photo, a song</div></div>
+<div id="lights"><i></i><i></i><i></i><i></i></div><div id="photo"><span></span></div>
+<div id="game"><div class="gt">Guess the word</div><div class="gw"></div><div class="gh"></div><div class="gx"></div><div class="gs"></div><div class="gi"></div></div>
+<canvas id="snake"></canvas>
+<div id="banner"></div>
+<div id="toast"></div><div id="keys"></div>
+
+<script>
+"use strict";
+/* ================= bridge (mock in a desktop browser) ================= */
+var MOCK = !window.B;
+if (MOCK) {
+  window.B = {
+    apps: function(){ return JSON.stringify([
+      {pkg:"com.amazon.firetv.youtube",label:"YouTube"},{pkg:"com.netflix.ninja",label:"Netflix"},{pkg:"com.hbo.hbonow",label:"HBO Max"},
+      {pkg:"com.disney.disneyplus",label:"Disney+"},{pkg:"com.apple.atve.amazon.appletv",label:"Apple TV"},{pkg:"tv.ifvod.classic",label:"爱壹帆"},
+      {pkg:"com.tubitv.ott",label:"Tubi"},{pkg:"tv.pluto.android",label:"Pluto TV"},{pkg:"org.localsend.localsend_app",label:"LocalSend"},
+      {pkg:"com.esaba.downloader",label:"Downloader"},{pkg:"com.amazon.firebat",label:"Prime Video"},{pkg:"com.amazon.venezia",label:"Appstore"},{pkg:"com.movistarplus.androidtv",label:"Movistar+"}]); },
+    art: function(){ return ""; }, launch: function(p){ toast("open " + p); return true; },
+    view: function(p,c,u){ toast("open " + u); return true; }, input: function(i){ toast("input " + i); return true; },
+    amazonHome: function(){ toast("Amazon home"); }, settings: function(){ toast("settings"); },
+    fetch: function(id,url){ fetch(url).then(function(r){return r.arrayBuffer();}).then(function(buf){
+        var s="",a=new Uint8Array(buf); for(var i=0;i<a.length;i++) s+=String.fromCharCode(a[i]); window.onFetch(id,200,btoa(s)); })
+        .catch(function(){ window.onFetch(id,0,""); }); },
+    readFile: function(n){ try{ var x=new XMLHttpRequest(); x.open("GET","../../secrets/"+n,false); x.send(); return x.status===200?x.responseText:""; }catch(e){ return ""; } },
+    claude: function(id,key,body){ fetch("https://api.anthropic.com/v1/messages",{method:"POST",body:body,headers:{"x-api-key":key,"anthropic-version":"2023-06-01","content-type":"application/json","anthropic-dangerous-direct-browser-access":"true"}})
+        .then(function(r){ return r.arrayBuffer().then(function(buf){ var s="",a=new Uint8Array(buf); for(var i=0;i<a.length;i++) s+=String.fromCharCode(a[i]); window.onFetch(id,r.status,btoa(s)); }); }).catch(function(){ window.onFetch(id,0,""); }); },
+    wallpapers: function(){ return "[]"; }
+  };
+}
+
+/* ================= config (config.json pushed from the Mac overrides any key) ================= */
+var CFG = {
+  name:"Alex",
+  home:{n:"New York", tz:"America/New_York", lat:40.71, lon:-74.01},
+  cities:[{n:"London", tz:"Europe/London"}, {n:"Tokyo", tz:"Asia/Tokyo"}],
+  /* orbit order; "@music" is the Music tile, "@directv" resolves to the DIRECTV app once installed */
+  apps:["@music","com.amazon.firetv.youtube","com.amazon.firebat","com.apple.atve.amazon.appletv","tv.ifvod.classic","@directv","com.amazon.venezia",
+        "com.netflix.ninja","com.tubitv.ott","tv.pluto.android","com.hbo.hbonow","com.disney.disneyplus"],
+  hidden:["com.movistarplus.androidtv","com.rtve.androidtv","com.esaba.downloader.browserplugin"],
+  about:{ "com.tubitv.ott":"free films, with ads", "tv.pluto.android":"free live channels", "tv.ifvod.classic":"剧集 · 电影 · 综艺",
+          "com.apple.atve.amazon.appletv":"Apple TV+ originals", "com.amazon.firebat":"Prime Video", "@directv":"live sports and channels", "@music":"the house player · songs, mixes, podcasts", "com.amazon.venezia":"find and install apps" },
+  youtube:{pkg:"com.amazon.firetv.youtube", cls:"dev.cobalt.app.MainActivity"},
+  music:{url:""},
+  nightFrom:"21:00", nightTo:"04:30",
+  inputs:[{n:"HDMI 1", id:"com.mediatek.tis/.HdmiInputService/HW2"},{n:"HDMI 2", id:"com.mediatek.tis/.HdmiInputService/HW3"},{n:"HDMI 3", id:"com.mediatek.tis/.HdmiInputService/HW4"}],
+  feeds:[
+    {src:"España · El País", lang:"es", url:"https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/portada"},
+    {src:"中文 · BBC", lang:"zh", url:"https://feeds.bbci.co.uk/zhongwen/simp/rss.xml"},
+    {src:"Italia · Corriere della Sera", lang:"it", url:"https://xml2.corriereobjects.it/rss/homepage.xml"},
+    {src:"Deutschland · Die Zeit", lang:"de", url:"https://newsfeed.zeit.de/index"},
+    {src:"USA · New York Times", lang:"en", url:"https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml"}
+  ],
+  /* wallpaper searches on Wikimedia Commons featured pictures: [kind, query] */
+  art:[["nature",'incategory:"Featured pictures of landscapes"'],["nature",'incategory:"Featured pictures of landscapes"'],
+       ["nature","Asturias"],["nature","Picos de Europa"],["nature","Dolomites"],["nature","Huangshan"],["nature","Guilin"],["nature","aurora"],["nature","Milky Way"],["nature","Patagonia"],
+       ["cities","Chicago skyline"],["cities","Madrid skyline"],["cities","Shanghai skyline"],["cities","Roma panorama"],["cities","Venezia Canal Grande"],["cities","Oviedo"],["cities","Beijing Forbidden City"],["cities","Berlin skyline"],
+       ["art","Hokusai"],["art","Hiroshige"],["art","Monet"],["art","Van Gogh"],["art","Turner"],["art","Caspar David Friedrich"],["art","Velázquez"],["art","Goya"],["art","El Greco"],["art","Vermeer"],["art","Caravaggio"],["art","Botticelli"]],
+  wallSeconds:75, wallKind:"mix",
+  tmdbKey:"", ytKey:"", llmKey:"", llmModel:"claude-haiku-5-5",
+  watch:[{id:8,alt:[1796],n:"Netflix",pkg:"com.netflix.ninja"},{id:350,alt:[2552],n:"Apple TV+",pkg:"com.apple.atve.amazon.appletv"},{id:1899,alt:[384],n:"HBO Max",pkg:"com.hbo.hbonow"},
+         {id:337,n:"Disney+",pkg:"com.disney.disneyplus"},{id:9,alt:[10,119,613,2100],n:"Prime Video",pkg:"com.amazon.firebat"},{id:73,n:"Tubi",pkg:"com.tubitv.ott"},{id:300,n:"Pluto TV",pkg:"tv.pluto.android"}],
+  /* what he tends to like: a bonus per original language and per TMDB genre id; what he opens is learned on top */
+  taste:{langs:{zh:.9,it:.8,fr:.4,de:.4}, genres:{53:.35,80:.35,9648:.3,878:.4,10765:.3,36:.4,99:.35,10752:.25,10768:.25}},
+  debugKeys:false
+};
+try { var ext=B.readFile("config.json"); if(ext){ var o=JSON.parse(ext); for(var k in o) CFG[k]=o[k]; } } catch(e){}
+/* a guest named like the owner gets " (guest)": games compare names, so a guest must never look like the owner */
+function guestName(f){ var n=String((f&&f.first_name)||"Guest").slice(0,24); return (CFG.name && n.toLowerCase()===String(CFG.name).toLowerCase())?n+" (guest)":n; }
+
+/* ================= words: quotes, proverbs, facts. Each in its own language; `en` is context shown when he digs in. ================= */
+var LINES = [
+ {l:"es",k:"Poem",q:"Caminante, no hay camino, se hace camino al andar.",by:"Antonio Machado",en:"From Proverbios y cantares (1912). The path does not exist ahead of you; walking is what makes it."},
+ {l:"es",k:"Quote",q:"Lo bueno, si breve, dos veces bueno.",by:"Baltasar Gracián",en:"Oráculo manual (1647), a Jesuit's pocket book of worldly wisdom: what is good and brief is good twice over."},
+ {l:"es",k:"Poem",q:"Polvo serán, mas polvo enamorado.",by:"Francisco de Quevedo",en:"Last line of the sonnet 'Amor constante más allá de la muerte': dust they will be, but dust in love."},
+ {l:"es",k:"Quote",q:"La libertad, Sancho, es uno de los más preciosos dones que a los hombres dieron los cielos.",by:"Cervantes · Don Quijote",en:"Don Quixote to Sancho, Part II, chapter 58."},
+ {l:"es",k:"Quote",q:"Nada te turbe, nada te espante, todo se pasa.",by:"Santa Teresa de Jesús",en:"From the poem found in Teresa of Ávila's breviary: let nothing disturb you, everything passes."},
+ {l:"es",k:"Refrán",q:"No hay mal que por bien no venga.",by:"Refrán español",en:"Spanish proverb: there is no misfortune that does not bring some good."},
+ {l:"es",k:"Refrán",q:"El que la sigue, la consigue.",by:"Refrán español",en:"Spanish proverb: whoever keeps after it, gets it."},
+ {l:"es",k:"Refrán",q:"Más vale maña que fuerza.",by:"Refrán español",en:"Spanish proverb: skill is worth more than strength."},
+ {l:"es",k:"Poem",q:"Nuestras vidas son los ríos que van a dar en la mar.",by:"Jorge Manrique",en:"From Coplas por la muerte de su padre (c. 1476), the great Castilian elegy."},
+ {l:"zh",k:"成语",q:"塞翁失马，焉知非福。",by:"《淮南子》",en:"The old man at the frontier lost his horse; how to know it was not a blessing? A loss may turn out to be luck."},
+ {l:"zh",k:"论语",q:"三人行，必有我师焉。",by:"孔子 · 论语",en:"Confucius: among any three people walking, one can be my teacher."},
+ {l:"zh",k:"谚语",q:"授人以鱼不如授人以渔。",by:"中国谚语",en:"Chinese proverb: better to teach someone to fish than to give them a fish."},
+ {l:"zh",k:"谚语",q:"读万卷书，行万里路。",by:"中国谚语",en:"Read ten thousand books, travel ten thousand li: learning needs both study and the road."},
+ {l:"zh",k:"诗",q:"长风破浪会有时，直挂云帆济沧海。",by:"李白 · 行路难",en:"Li Bai: a time will come to ride the long wind and break the waves, to hoist the sail and cross the sea."},
+ {l:"zh",k:"词",q:"但愿人长久，千里共婵娟。",by:"苏轼 · 水调歌头",en:"Su Shi, written at Mid-Autumn for his far-away brother: may we live long and share the same moon across a thousand li."},
+ {l:"zh",k:"诗",q:"欲穷千里目，更上一层楼。",by:"王之涣 · 登鹳雀楼",en:"Wang Zhihuan: to see a thousand li further, climb one more storey."},
+ {l:"zh",k:"道德经",q:"千里之行，始于足下。",by:"老子",en:"Laozi: a journey of a thousand li begins beneath your feet."},
+ {l:"zh",k:"庄子",q:"吾生也有涯，而知也无涯。",by:"庄子 · 养生主",en:"Zhuangzi: my life has a limit, but knowledge has none."},
+ {l:"zh",k:"成语",q:"水滴石穿。",by:"成语",en:"Dripping water wears through stone: persistence beats force."},
+ {l:"it",k:"Poesia",q:"Fatti non foste a viver come bruti, ma per seguir virtute e canoscenza.",by:"Dante · Inferno XXVI",en:"Ulysses to his crew: you were not made to live like brutes, but to follow virtue and knowledge."},
+ {l:"it",k:"Poesia",q:"E quindi uscimmo a riveder le stelle.",by:"Dante · Inferno XXXIV",en:"The last line of the Inferno: and then we came out to see the stars again."},
+ {l:"it",k:"Poesia",q:"E il naufragar m'è dolce in questo mare.",by:"Giacomo Leopardi · L'infinito",en:"Last line of L'infinito (1819): and to be shipwrecked in this sea is sweet to me."},
+ {l:"it",k:"Proverbio",q:"Chi va piano, va sano e va lontano.",by:"Proverbio italiano",en:"Italian proverb: who goes slowly goes safely and goes far."},
+ {l:"it",k:"Proverbio",q:"Tra il dire e il fare c'è di mezzo il mare.",by:"Proverbio italiano",en:"Italian proverb: between saying and doing lies the sea."},
+ {l:"it",k:"Proverbio",q:"L'appetito vien mangiando.",by:"Proverbio italiano",en:"Italian proverb: appetite comes with eating. Start, and the wish to continue follows."},
+ {l:"de",k:"Gedicht",q:"Wo aber Gefahr ist, wächst das Rettende auch.",by:"Friedrich Hölderlin · Patmos",en:"Hölderlin (1803): but where danger is, what saves grows too."},
+ {l:"de",k:"Zitat",q:"Habe Mut, dich deines eigenen Verstandes zu bedienen!",by:"Immanuel Kant",en:"Kant, 'What is Enlightenment?' (1784): have the courage to use your own understanding."},
+ {l:"de",k:"Faust",q:"Was du ererbt von deinen Vätern hast, erwirb es, um es zu besitzen.",by:"Goethe · Faust I",en:"Goethe: what you have inherited from your fathers, earn it in order to own it."},
+ {l:"de",k:"Gedicht",q:"Du mußt dein Leben ändern.",by:"Rainer Maria Rilke",en:"The last line of 'Archaic Torso of Apollo' (1908): you must change your life."},
+ {l:"de",k:"Sprichwort",q:"Aller Anfang ist schwer.",by:"Deutsches Sprichwort",en:"German proverb: every beginning is hard."},
+ {l:"de",k:"Sprichwort",q:"Übung macht den Meister.",by:"Deutsches Sprichwort",en:"German proverb: practice makes the master."},
+ {l:"de",k:"Wort",q:"Fernweh",by:"Deutsches Wort",en:"A German word with no English twin: the opposite of homesickness, an ache for far-away places."},
+ {l:"en",k:"Poem",q:"To strive, to seek, to find, and not to yield.",by:"Tennyson · Ulysses",en:"The closing line of Tennyson's Ulysses (1842)."},
+ {l:"en",k:"Play",q:"We are such stuff as dreams are made on.",by:"Shakespeare · The Tempest",en:"Prospero, Act IV, scene 1."},
+ {l:"en",k:"Poem",q:"I am large, I contain multitudes.",by:"Walt Whitman · Song of Myself",en:"Whitman, Leaves of Grass (1855)."},
+ {l:"la",k:"Latin",q:"Festina lente.",by:"Proverbium",en:"Make haste slowly. A favourite motto of the emperor Augustus, according to Suetonius."},
+ {l:"la",k:"Latin",q:"Fecisti nos ad te, et inquietum est cor nostrum donec requiescat in te.",by:"Augustinus · Confessiones",en:"Augustine: you made us for yourself, and our heart is restless until it rests in you."},
+ {l:"ja",k:"ことわざ",q:"七転び八起き",by:"日本のことわざ",en:"Japanese proverb: fall seven times, stand up eight."},
+ {l:"fr",k:"Proverbe",q:"Petit à petit, l'oiseau fait son nid.",by:"Proverbe français",en:"French proverb: little by little, the bird builds its nest."},
+ {l:"pt",k:"Provérbio",q:"Quem não arrisca, não petisca.",by:"Provérbio português",en:"Portuguese proverb: who does not risk, does not snack. Nothing ventured, nothing gained."},
+ {l:"ru",k:"Пословица",q:"Тише едешь — дальше будешь.",by:"Русская пословица",en:"Russian proverb: ride more quietly and you will get further."},
+ {l:"el",k:"Δελφοί",q:"Γνῶθι σεαυτόν.",by:"Delphi",en:"Know thyself: inscribed at the Temple of Apollo at Delphi."},
+ {l:"en",k:"Did you know",q:"Chicago has dyed its river green every St Patrick's Day since 1962.",by:"Chicago",en:"The plumbers' union started it. The dye is orange until it touches the water."},
+ {l:"en",k:"Did you know",q:"The single character 永 contains the eight basic strokes of Chinese calligraphy.",by:"永字八法",en:"The 'Eight Principles of Yong' have been the first calligraphy lesson for centuries."},
+ {l:"es",k:"¿Sabías que…?",q:"Santa María del Naranco, en Oviedo, se levantó hacia el año 848 como palacio de recreo del rey Ramiro I.",by:"Asturias",en:"The Asturian pre-Romanesque monuments of Oviedo are a UNESCO World Heritage site."},
+ {l:"es",k:"¿Sabías que…?",q:"Sobrino de Botín, en Madrid, abrió en 1725 y figura en el Guinness como el restaurante más antiguo del mundo.",by:"Madrid",en:"Hemingway set the last scene of The Sun Also Rises there."}
+];
+
+/* ================= helpers ================= */
+function $(id){ return document.getElementById(id); }
+function el(tag, cls, html){ var e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+function hm(tz){ return new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:tz}); }
+function mins(s){ var p=s.split(":"); return (+p[0])*60+(+p[1]); }
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)), t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function strip(h){ var d=document.createElement("div"); d.innerHTML=h||""; return (d.textContent||"").replace(/\s+/g," ").trim(); }
+var toastT; function toast(m){ var t=$("toast"); t.textContent=m; t.style.display="block"; clearTimeout(toastT); toastT=setTimeout(function(){t.style.display="none";},2600); }
+function qrURL(link){ return "https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=0&data="+encodeURIComponent(link); }
+var ICON = {
+  music:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M19 15l14 9-14 9z" fill="#fff"/></svg>',
+  hdmi:'<svg viewBox="0 0 24 24"><path d="M3 8h18v5l-2.5 3h-13L3 13z"/><path d="M8 12h8"/></svg>',
+  amazon:'<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg>',
+  gear:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>',
+  grid:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.2"/><rect x="14" y="4" width="6" height="6" rx="1.2"/><rect x="4" y="14" width="6" height="6" rx="1.2"/><rect x="14" y="14" width="6" height="6" rx="1.2"/></svg>',
+  cart:'<svg viewBox="0 0 24 24"><path d="M3 4h3l2.4 11h10.2L21 7H7"/><circle cx="10" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg>',
+  bulb:'<svg viewBox="0 0 24 24"><path d="M9 17h6M10 20h4M8.5 14a6 6 0 1 1 7 0c-.6.5-1 1.200-1 2H9.500c0-.8-.4-1.500-1-2z"/></svg>',
+  bell:'<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><path d="M12 9.500V13l2.500 1.500M5 4L3 6M19 4l2 2"/></svg>',
+  spark:'<svg viewBox="0 0 100 100"><g stroke="#d97757" stroke-width="7" stroke-linecap="round"><path d="M50 8v84M8 50h84M20 20l60 60M80 20L20 80M33 11l34 78M67 11L33 89M11 33l78 34M11 67l78-34"/></g></svg>'
+};
+
+/* ================= state ================= */
+var LEVELS=["gallery","main","world","watch","house","claude"], TABN={world:"World",watch:"What to watch",house:"House",claude:"Claude"};
+var L=1, mainFocus="ring", APPS=[], ORB=[], oi=+(localStorage.getItem("oi")||1), artCache={};
+var feedItems={}, itemsByLevel={}, fi={}, overlay=null, gridItems=[], gi=0;
+var walls=[], wallCur=null, wi=0, wflip=false, wallStarted=false, gIdleT;
+
+/* ================= header, clock, quote ================= */
+function isNight(){ var m=mins(hm(CFG.home.tz)); return m>=mins(CFG.nightFrom) || m<mins(CFG.nightTo); }
+function tick(){
+  document.body.classList.toggle("night", isNight());
+  $("clock").textContent=hm(CFG.home.tz); $("mini").textContent=hm(CFG.home.tz); $("pclock").textContent=hm(CFG.home.tz);
+  $("date").textContent=new Date().toLocaleDateString("en-US",{weekday:"long",day:"numeric",month:"long",timeZone:CFG.home.tz});
+  var h=CFG.cities.map(function(c){ return '<div class="sat"><div class="n">'+esc(c.n)+'</div><div class="t">'+hm(c.tz)+'</div></div>'; }).join("");
+  $("sats").innerHTML=h+'<div class="sat"><div class="n">'+esc(CFG.home.n)+'</div><div class="t" id="wx">'+(wxText||"")+'</div></div>';
+}
+var qOrder=shuffle(LINES.map(function(_,i){return i;})), qi=0, qCur=null, qHist=[], qPos=-1;
+function nextQuote(){ if(qPos<qHist.length-1) qPos++; else { qHist.push(LINES[qOrder[qi%qOrder.length]]); qi++; if(qHist.length>60) qHist.shift(); qPos=qHist.length-1; }
+  qCur=qHist[qPos]; showQuote(); }
+function prevQuote(){ if(qPos<=0) return false; qPos--; qCur=qHist[qPos]; showQuote(); return true; }
+function showQuote(){
+  var bare=/[぀-鿿]/.test(qCur.q) || qCur.q.length<14 || /^(Did you know|¿Sabías)/.test(qCur.k);
+  var t=$("qtext"); t.textContent=(bare?"":"«")+qCur.q+(bare?"":"»");
+  t.className=/[぀-鿿]/.test(qCur.q)?"cjk":""; $("qby").textContent=qCur.by; }
+var WX={0:"☀",1:"🌤",2:"⛅",3:"☁",45:"🌫",48:"🌫",51:"🌦",53:"🌦",55:"🌦",61:"🌧",63:"🌧",65:"🌧",66:"🌧",67:"🌧",71:"🌨",73:"🌨",75:"❄",77:"❄",80:"🌦",81:"🌧",82:"⛈",85:"🌨",86:"❄",95:"⛈",96:"⛈",99:"⛈"}, wxText="";
+function weather(){ B.fetch("wx","https://api.open-meteo.com/v1/forecast?latitude="+CFG.home.lat+"&longitude="+CFG.home.lon+"&current=temperature_2m,weather_code&timezone="+encodeURIComponent(CFG.home.tz)); }
+
+/* ================= orbit ================= */
+function art(key){ if(!(key in artCache)){ var r=""; try{ r=localStorage.getItem("art4:"+key)||""; }catch(e){}
+  if(!r){ try{ r=B.art(key)||""; if(r) localStorage.setItem("art4:"+key,r); }catch(e){} } var m=/^([BIG])(#[0-9a-f]{6})\|(.*)$/.exec(r);
+  artCache[key]= m ? {kind:m[1], bg:m[2], src:m[3]} : null; } return artCache[key]; }
+function resolveApps(){
+  var by={}; APPS.forEach(function(a){ by[a.pkg]=a; });
+  var dtv=APPS.filter(function(a){ return /directv/i.test(a.label)||/directv|com\.att\.tv/i.test(a.pkg); })[0];
+  ORB=[];
+  CFG.apps.forEach(function(p){
+    if(p==="@music") ORB.push({key:p,label:"Music",sub:CFG.about[p],svg:ICON.music,bg:"radial-gradient(circle at 30% 28%, #ff5a5a, #b00015 70%)",
+      act:function(){ mpxOpen(); }});
+    else if(p==="@directv"){ if(dtv) ORB.push(appEntry(dtv,CFG.about[p]));
+      else ORB.push({key:p,label:"DIRECTV",sub:"not installed yet · OK to find it in the app store",text:"DIRECTV",bg:"linear-gradient(135deg,#0a2a6e,#00a6ff)",
+        act:function(){ if(!B.view("","","amzn://apps/android?p=com.att.tv")) toast("Open Amazon's app store and search DIRECTV"); }}); }
+    else if(by[p]) ORB.push(appEntry(by[p],CFG.about[p]));
+  });
+  if(oi>=ORB.length) oi=0;
+}
+function appEntry(a,sub){ return {key:a.pkg,label:a.label,sub:sub||"",pkg:a.pkg,act:function(){ if(!B.launch(a.pkg)) toast("Could not open "+a.label); }}; }
+function buildOrbit(){
+  var host=$("orbit"); host.innerHTML="";
+  ORB.forEach(function(o){ var d=el("div","pl");
+    if(o.pkg){ var a=art(o.pkg); if(a){ d.style.backgroundColor=a.bg; d.style.backgroundImage="url("+a.src+")"; if(a.kind==="I") d.className+=" icon"; if(a.kind==="G") d.className+=" full"; } else d.textContent=o.label; }
+    else { d.style.background=o.bg; d.innerHTML=o.svg||esc(o.text||o.label); }
+    o.el=d; host.appendChild(d); });
+  layoutOrbit();
+}
+function layoutOrbit(){
+  var n=ORB.length, vh=window.innerHeight/100, R=33*vh, step=Math.min(36, 300/n);
+  ORB.forEach(function(o,i){ var d=((i-oi)%n+n)%n; if(d>n/2) d-=n;           /* signed distance from the focused one */
+    var ang=(90 - d*step)*Math.PI/180, ad=Math.abs(d);
+    var size=(ad===0?17: ad===1?12.5: ad===2?10: 8.2)*vh;
+    var x=R*Math.cos(ang), y=R*Math.sin(ang);
+    o.el.style.transform="translate3d("+x.toFixed(1)+"px,"+y.toFixed(1)+"px,0) scale("+(size/(17*vh)).toFixed(3)+")";
+    o.el.style.opacity= ad>4 ? .55 : 1; o.el.style.zIndex=10-ad;
+    o.el.classList.toggle("f", d===0 && L===1 && mainFocus==="ring"); });
+  try{ localStorage.setItem("oi",oi); }catch(e){}
+  var c=ORB[oi]; if(c){ $("plname").querySelector("b").textContent=c.label; $("plname").querySelector("span").textContent=c.sub||""; }
+  $("quote").classList.toggle("f", L===1 && mainFocus==="quote");
+}
+
+/* ================= fetch plumbing ================= */
+function decode(b64){ var bin=atob(b64), a=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) a[i]=bin.charCodeAt(i);
+  var m=/encoding=["']([\w-]+)["']/i.exec(bin.slice(0,200)), enc=m?m[1]:"utf-8";
+  try { return new TextDecoder(enc).decode(a); } catch(e){ return new TextDecoder("utf-8").decode(a); } }
+var FCB={}, fcbN=0;
+function fetchJSON(url, cb, ms){ var id="cb:"+(++fcbN); FCB[id]=cb; B.fetch(id,url);
+  setTimeout(function(){ if(FCB[id]){ var f=FCB[id]; delete FCB[id]; f(null); } }, ms||13000); }
+window.onFetch=function(id, code, b64){
+  if(id==="tg"){ tgGot(b64); return; }
+  if(id.indexOf("x:")===0 && !b64 && window.xGot){ xGot(id, code, "", ""); return; }
+  if(id.indexOf("cb:")===0){ var f=FCB[id]; if(!f) return; delete FCB[id]; var j=null; try{ j=JSON.parse(decode(b64)); }catch(e){} f(j); return; }
+  if(!b64) return; var txt; try{ txt=decode(b64); }catch(e){ return; }
+  if(id==="wx"){ try{ var c=JSON.parse(txt).current; wxText=(WX[c.weather_code]||"")+" "+Math.round(c.temperature_2m)+"° · "+Math.round(c.temperature_2m*9/5+32)+"°F"; var w=$("wx"); if(w) w.textContent=wxText; }catch(e){} return; }
+  if(id.indexOf("art")===0){ gotArt(+id.slice(3), txt); return; }
+  if(id.indexOf("feed")===0){ gotFeed(+id.slice(4), txt); return; }
+  if(id.indexOf("llm:")===0){ llmGot(id, code, txt); return; }
+  if(id.indexOf("raw:")===0){ rawGot(id, code, txt); return; }
+  if(id.indexOf("x:")===0 && window.xGot){ xGot(id, code, txt, b64); return; }
+};
+
+/* ================= news ================= */
+function gotFeed(i, txt){ var F=CFG.feeds[i]; if(!F) return;
+  try{ var x=new DOMParser().parseFromString(txt,"text/xml"), its=x.getElementsByTagName("item"), out=[];
+    for(var k=0;k<its.length && out.length<3;k++){ var it=its[k];
+      var g=function(t){ var n=it.getElementsByTagName(t)[0]; return n?n.textContent:""; };
+      var title=strip(g("title")), link=g("link").trim(), img="";
+      ["media:content","enclosure","media:thumbnail"].forEach(function(t){ if(img) return; var ns=it.getElementsByTagName(t);
+        for(var q=0;q<ns.length;q++){ var u=ns[q].getAttribute("url")||""; if(/^https:\/\//.test(u) && !/\.mp4|video/i.test(u)){ img=u; break; } } });
+      if(title && /^https:\/\//.test(link)) out.push({src:F.src, lang:F.lang, title:title, link:link, img:img, desc:strip(g("description")).slice(0,460)}); }
+    feedItems[i]=out; paintSignals(); buildWorld(); }catch(e){} }
+function topStories(){ var out=[]; CFG.feeds.forEach(function(F,i){ var it=(feedItems[i]||[])[0]; if(it) out.push(it); }); return out; }
+function paintSignals(){ $("signals").innerHTML=topStories().map(function(n){ return '<div class="sig"><small>'+esc(n.src)+'</small>'+esc(n.title.slice(0,96))+'</div>'; }).join(""); }
+function buildWorld(){ var g=$("worldgrid"), st=topStories(); g.innerHTML=""; var items=[];
+  var lead=new Date().getDate()%Math.max(1,st.length); st=st.slice(lead).concat(st.slice(0,lead));
+  st.forEach(function(n,i){ var d=el("div","story glass it"+(i===0?" lead":""),'<div class="shade"></div><div class="src">'+esc(n.src)+'</div><div class="ttl">'+esc(n.title)+'</div>'+(i===0?'<div class="dsc">'+esc(n.desc.slice(0,220))+'</div>':''));
+    if(n.img) d.style.backgroundImage="url('"+n.img.replace(/'/g,"%27")+"')";
+    d.act=function(){ openInfo(n.src, n.title, n.desc, n.link, "Scan with your phone to read the story"); }; g.appendChild(d); items.push(d); });
+  itemsByLevel.world=items; if(LEVELS[L]==="world") paintItems(); }
+function loadFeeds(){ CFG.feeds.forEach(function(F,i){ setTimeout(function(){ B.fetch("feed"+i,F.url); }, i*400); }); }
+
+/* ================= what to watch (TMDB): rows by category on the services he has; each row runs right without end; OK opens the title inside its app ================= */
+var WTYPE=[["all","All"],["tv","Series"],["movie","Films"]];
+var GENRE={28:"Action",12:"Adventure",16:"Animation",35:"Comedy",80:"Crime",99:"Documentary",18:"Drama",10751:"Family",14:"Fantasy",36:"History",27:"Horror",10402:"Music",9648:"Mystery",10749:"Romance",878:"Sci-fi",53:"Thriller",10752:"War",37:"Western",10759:"Action",10762:"Kids",10763:"News",10764:"Reality",10765:"Sci-fi & fantasy",10766:"Soap",10767:"Talk",10768:"War & politics"};
+/* q: extra discover query per type ({tv:"",movie:""}, null skips that type); rank: how each loaded page is ordered; zh: the 爱壹帆 row (no service filter) */
+var WROWS=[
+ {n:"For you", rank:"score", mix:true, q:{tv:"sort_by=popularity.desc&vote_count.gte=40", movie:"sort_by=popularity.desc&vote_count.gte=40"}},
+ {n:"From your IMDb watchlist", rank:"score", wl:true, q:{tv:"x", movie:"x"}},
+ {n:"New and worth it", rank:"score", q:{tv:"sort_by=first_air_date.desc&vote_count.gte=25&vote_average.gte=6.8&first_air_date.lte=TODAY", movie:"sort_by=primary_release_date.desc&vote_count.gte=40&vote_average.gte=6.6&primary_release_date.lte=TODAY"}},
+ {n:"Cinema classics", rank:"bayes", q:{tv:null, movie:"sort_by=vote_average.desc&vote_count.gte=1200&primary_release_date.lte=1994-12-31"}},
+ {n:"Real stories from somewhere else", rank:"bayes", q:{tv:"sort_by=vote_average.desc&vote_count.gte=120&with_original_language=zh%7Cit%7Cfr%7Cde%7Ces%7Cko%7Che%7Cfa%7Car%7Cda%7Csv%7Cpt%7Cja&without_genres=16", movie:"sort_by=vote_average.desc&vote_count.gte=250&with_original_language=zh%7Cit%7Cfr%7Cde%7Ces%7Cko%7Che%7Cfa%7Car%7Cda%7Csv%7Cpt%7Cja&without_genres=16"}},
+ {n:"Thrillers and crime", rank:"score", q:{tv:"sort_by=popularity.desc&vote_count.gte=80&vote_average.gte=7&with_genres=80%7C9648", movie:"sort_by=popularity.desc&vote_count.gte=300&vote_average.gte=6.8&with_genres=53%7C80%7C9648"}},
+ {n:"Sci-fi and big ideas", rank:"score", q:{tv:"sort_by=popularity.desc&vote_count.gte=80&vote_average.gte=7&with_genres=10765", movie:"sort_by=popularity.desc&vote_count.gte=300&vote_average.gte=6.8&with_genres=878"}},
+ {n:"History and documentaries", rank:"bayes", q:{tv:"sort_by=popularity.desc&vote_count.gte=40&vote_average.gte=7.2&with_genres=99%7C10768", movie:"sort_by=popularity.desc&vote_count.gte=150&vote_average.gte=7&with_genres=36%7C99%7C10752"}},
+ {n:"Italian and European", rank:"bayes", q:{tv:"sort_by=popularity.desc&vote_count.gte=60&vote_average.gte=7&with_original_language=it%7Cfr%7Cde%7Cda%7Csv", movie:"sort_by=popularity.desc&vote_count.gte=200&vote_average.gte=7&with_original_language=it%7Cfr%7Cde%7Cda%7Csv"}},
+ {n:"中文 · on 爱壹帆", zh:true, rank:"pop", q:{tv:"sort_by=popularity.desc&vote_count.gte=8&with_original_language=zh&without_genres=16%7C10764%7C10767", movie:"sort_by=popularity.desc&vote_count.gte=60&with_original_language=zh&without_genres=16"}}
+];
+var WATCH={z:"bar", bi:0, r:0, pills:[], like:{}, run:0, set:{type:"all", off:{8:1,337:1,1899:1}}};
+try{ var ws0=JSON.parse(localStorage.getItem("watch3")||"null"); if(ws0){ if(ws0.set) WATCH.set=ws0.set; WATCH.like=ws0.like||{}; if(!WATCH.set.off) WATCH.set.off={}; } }catch(e){}
+function watchSave(){ try{ localStorage.setItem("watch3",JSON.stringify({set:WATCH.set, like:WATCH.like})); }catch(e){} }
+function hasApp(pkg){ return APPS.some(function(a){ return a.pkg===pkg; }); }
+function mySvcs(){ return CFG.watch.filter(function(sv){ return hasApp(sv.pkg); }); }
+function svcsOn(){ return mySvcs().filter(function(sv){ return !WATCH.set.off[sv.id]; }); }
+function buildWatch(){ var bar=$("wbar"); bar.innerHTML=""; WATCH.pills=[];
+  if(!CFG.tmdbKey){ $("wdet").innerHTML=""; $("wrows").innerHTML='<div class="empty glass"><b>What to watch</b> lights up when the film database key is added.</div>'; return; }
+  function pill(txt, sel, act){ var p=el("div","wp"+(sel?" sel":""),esc(txt)); p.act=act; bar.appendChild(p); WATCH.pills.push(p); }
+  WTYPE.forEach(function(k){ pill(k[1], WATCH.set.type===k[0], function(){ WATCH.set.type=k[0]; watchChanged(); }); }); bar.appendChild(el("div","wsep"));
+  bar.appendChild(el("div","wlab","Your services"));
+  mySvcs().forEach(function(sv){ pill((WATCH.set.off[sv.id]?"○ ":"● ")+sv.n, !WATCH.set.off[sv.id], function(){ if(WATCH.set.off[sv.id]) delete WATCH.set.off[sv.id]; else WATCH.set.off[sv.id]=1; watchChanged(); }); });
+  if(WATCH.bi>=WATCH.pills.length) WATCH.bi=0; }
+function watchChanged(){ watchSave(); buildWatch(); watchReset(); }
+function watchReset(){ WATCH.run++; WATCH.r=0; if(WATCH.z==="rows") WATCH.z="bar"; var host=$("wrows"); host.innerHTML=""; host.style.transform="";
+  WROWS.forEach(function(R){ R.items=[]; R.seen={}; R.page=0; R.pending=0; R.done=false; R.x=0; R.mixq=[]; R.mixn=0;
+    R.el=el("div","wrow",'<div class="wt">'+esc(R.n)+'</div><div class="wstrip"></div>'); R.strip=R.el.querySelector(".wstrip"); host.appendChild(R.el); });
+  $("wdet").innerHTML="<p>Loading…</p>"; var run=WATCH.run; WROWS.forEach(function(R,i){ setTimeout(function(){ if(run===WATCH.run) rowMore(R); }, i*450); }); watchPaint(); }
+function loadWatch(){ if(!CFG.tmdbKey) return; if(LEVELS[L]==="watch" && WROWS[0].items && WROWS[0].items.length) return; watchReset(); }
+function rowMore(R){ if(!R || R.pending>0 || R.done || !CFG.tmdbKey) return;
+  var svs=svcsOn(), run=WATCH.run, today=new Date().toISOString().slice(0,10), n=0, got=0, batch=[];
+  var types=(WATCH.set.type==="all"?["tv","movie"]:[WATCH.set.type]).filter(function(t){ return R.q[t]; });
+  if(!types.length || (!svs.length && !R.zh)){ R.done=true; if(R.el&&!(R.items&&R.items.length)) R.el.style.display="none"; return; }
+  if(R.wl){ var T=window.TASTE; if(!T||!T.watchlist){ R.done=true; if(R.el&&!(R.items&&R.items.length)) R.el.style.display="none"; return; }
+    var mine=T.watchlist.filter(function(m){ return types.indexOf(m.type)>=0 && !R.seen[m.type+m.id] && !T.seen[m.type+m.id] && svOf(m.prov, svs).length; }).sort(function(x,y){ return watchScore(y)-watchScore(x); }).slice(0,24);
+    if(!mine.length){ R.done=true; return rowFlush(R, []); } R.page++;
+    return rowFlush(R, mine.map(function(m){ R.seen[m.type+m.id]=1; var c={}; for(var k in m) c[k]=m[k]; c.wl=1; c.svs=svOf(m.prov, svs); return c; }), true); }
+  R.page++; R.pending=types.length;
+  types.forEach(function(type){
+    var url="https://api.themoviedb.org/3/discover/"+type+"?language="+(R.zh?"zh-CN":"en-US")+"&page="+R.page+"&"+R.q[type].replace("TODAY",today)+
+      (R.zh?"":"&watch_region=US&with_watch_monetization_types="+encodeURIComponent("flatrate|free|ads")+"&with_watch_providers="+encodeURIComponent(svs.map(function(s){ return s.id; }).join("|")))+"&api_key="+encodeURIComponent(CFG.tmdbKey);
+    setTimeout(function(){ fetchJSON(url, function(j){ if(run!==WATCH.run) return; R.pending--;
+      ((j&&j.results)||[]).forEach(function(m){ got++; var k=type+m.id; if(!m.poster_path || R.seen[k] || (window.TASTE && TASTE.seen[k])) return; R.seen[k]=1;
+        batch.push({id:m.id, type:type, title:m.title||m.name||"", poster:m.poster_path, overview:m.overview||"", vote:m.vote_average||0, votes:m.vote_count||0, pop:m.popularity||0,
+          genres:m.genre_ids||[], lang:m.original_language||"", date:m.release_date||m.first_air_date||"", zh:!!R.zh}); });
+      if(R.pending<=0){ if(!got) R.done=true; rowFlush(R, batch); } }); }, (n++)*140); }); }
+function bayes(m){ return (m.votes*m.vote+80*6.5)/(m.votes+80); }
+function watchScore(m){ var s=bayes(m)+Math.log(m.pop+1)/Math.LN10*1.3;
+  m.genres.forEach(function(g){ s+=Math.min(1.2,(WATCH.like[g]||0)*.2)+((CFG.taste.genres||{})[g]||0); });
+  s+=(CFG.taste.langs||{})[m.lang]||0; var T=window.TASTE&&TASTE.taste; if(T){ m.genres.forEach(function(g){ s+=(T.genres[g]||0)*.6; }); s+=(T.langs[m.lang]||0)+(T.decades[(m.date||'').slice(0,3)]||0); } if(m.wl||WLSET[m.type+m.id]) s+=2.5; var age=m.date?new Date().getFullYear()-(+m.date.slice(0,4)):9; s+= age<=0?1.1 : age===1?.8 : age<=3?.4 : 0; return s; }
+var WLSET={}; function wlInit(){ if(window.TASTE && TASTE.watchlist && !WLSET._){ WLSET._=1; TASTE.watchlist.forEach(function(m){ WLSET[m.type+m.id]=1; }); } }
+/* which of the given services carry a title, from TMDB provider ids */
+function svOf(ids, svs){ return (svs||svcsOn()).filter(function(s){ return ids.indexOf(s.id)>=0 || (s.alt||[]).some(function(a){ return ids.indexOf(a)>=0; }); }); }
+var SVSHORT={8:"Netflix",350:"Apple TV+",1899:"Max",337:"Disney+",9:"Prime",73:"Tubi",300:"Pluto"};
+function svHow(sv){ return sv.id===9?"opens Prime's search on the title" : sv.id===73?"opens Tubi's search on the title" : sv.id===300?"opens Pluto" : "opens straight on the title"; }
+function svBest(m){ var l=(m.svs||[]).slice().sort(function(a,b){ return svRank(a)-svRank(b); }); return l[0]; }
+function svRank(sv){ return dlProp(sv.id,"tv")?0 : sv.id===9?1 : sv.id===73?2 : 3; }
+function posterEl(m){ var p=el("div","poster",'<i class="pb" style="display:none"></i>'+((m.wl||WLSET[m.type+m.id])?'<i class="pb wl">your list</i>':'')+'<div class="pt"><small>★ '+m.vote.toFixed(1)+" · "+(m.type==="tv"?"Series":"Film")+'</small>'+esc(m.title)+'</div>'); m.el=p; badge(m); return p; }
+function badge(m){ var b=m.el&&m.el.querySelector(".pb"); if(!b) return; var t=m.zh?"爱壹帆":(svBest(m)?SVSHORT[svBest(m).id]||svBest(m).n:""); if(t){ b.textContent=t; b.style.display=""; } }
+/* find out, a few at a time, which service has each title near the cursor; remembered for three days */
+var PVQ=[], pvBusy=0;
+function provLook(m){ if(m.zh||m.svs||m.pq) return; m.pq=1; var ck="pv:"+m.type+m.id, c=""; try{ c=localStorage.getItem(ck)||""; }catch(e){}
+  var day=Math.floor(Date.now()/864e5); if(c && day-(+c.split("|")[1])<3){ m.prov=c.split("|")[0].split(",").filter(Boolean).map(Number); m.svs=svOf(m.prov); badge(m); return; }
+  PVQ.push(m); provPump(); }
+function provPump(){ if(pvBusy>=2 || !PVQ.length) return; var m=PVQ.shift(); pvBusy++;
+  fetchJSON("https://api.themoviedb.org/3/"+m.type+"/"+m.id+"/watch/providers?api_key="+encodeURIComponent(CFG.tmdbKey), function(p){ pvBusy--; var us=(((p&&p.results)||{}).US)||{}, ids=[];
+    ["flatrate","free","ads"].forEach(function(k){ (us[k]||[]).forEach(function(x){ if(ids.indexOf(x.provider_id)<0) ids.push(x.provider_id); }); });
+    if(p){ m.prov=ids; m.svs=svOf(ids); try{ localStorage.setItem("pv:"+m.type+m.id, ids.join(",")+"|"+Math.floor(Date.now()/864e5)); }catch(e){} badge(m); var rows=watchRowsOn(), R0=rows[WATCH.r]; if(R0 && R0.items[R0.x]===m) watchPaint(); } else m.pq=0;
+    setTimeout(provPump,90); }); }
+/* For you borrows the best of every other row, Chinese titles included */
+function mixApply(){ var F=WROWS[0]; if(!F.mix || !F.items || F.items.length<4) return; while(F.mixq.length){ var m=F.mixq.shift(); if(F.seen[m.type+m.id]) continue; F.seen[m.type+m.id]=1;
+    var c={}; for(var k in m) if(k!=="el"&&k!=="img"&&k!=="pq") c[k]=m[k]; var at=Math.min(F.items.length, Math.max(F.x+2,2)+(F.mixn++)*3); var p=posterEl(c);
+    if(at>=F.items.length) F.strip.appendChild(p); else F.strip.insertBefore(p, F.items[at].el); F.items.splice(at,0,c); } }
+function rowFlush(R, b, keep){ wlInit(); var f= R.rank==="bayes" ? function(x,y){ return bayes(y)-bayes(x); } : R.rank==="pop" ? function(x,y){ return y.pop-x.pop; } : function(x,y){ return watchScore(y)-watchScore(x); };
+  var tv=b.filter(function(m){ return m.type==="tv"; }).sort(f), mv=b.filter(function(m){ return m.type==="movie"; }).sort(f); b=[];
+  while(tv.length||mv.length){ if(tv.length) b.push(tv.shift()); if(mv.length) b.push(mv.shift()); }
+  b.forEach(function(m){ R.strip.appendChild(posterEl(m)); R.items.push(m); });
+  if(R!==WROWS[0] && R.page===1){ var n=R.zh?4:R.wl?5:3; b.slice(0,n).forEach(function(m){ WROWS[0].mixq.push(m); }); }
+  mixApply(); if(!R.items.length){ R.el.style.display="none"; } watchPaint(); }
+function watchRowsOn(){ return WROWS.filter(function(R){ return R.items && R.items.length; }); }
+function watchPaint(){ if(!CFG.tmdbKey || !WROWS[0].el) return; var on=LEVELS[L]==="watch", rows=watchRowsOn(), pw=window.innerWidth*.1, rh=window.innerWidth*.172;
+  WATCH.pills.forEach(function(p,i){ p.classList.toggle("f", on && WATCH.z==="bar" && i===WATCH.bi); });
+  if(WATCH.r>=rows.length) WATCH.r=Math.max(0,rows.length-1);
+  rows.forEach(function(R,ri){ if(R.x>=R.items.length) R.x=R.items.length-1; var near=Math.abs(ri-WATCH.r)<=2;
+    R.items.forEach(function(m,i){ m.el.classList.toggle("f", on && WATCH.z==="rows" && ri===WATCH.r && i===R.x);
+      if(!m.img && near && i>=R.x-3 && i<=R.x+12){ m.img=1; m.el.style.backgroundImage="url(https://image.tmdb.org/t/p/w342"+m.poster+")"; }
+      if(on && near && i>=R.x-2 && i<=R.x+8) provLook(m); });
+    R.strip.style.transform="translate3d("+(-Math.max(0,R.x-3)*pw).toFixed(0)+"px,0,0)";
+    if(near && R.x>=R.items.length-8) rowMore(R); });
+  WROWS.forEach(function(R,i){ if(!R.items.length && !R.done && !R.pending && rows.length && i<=WROWS.indexOf(rows[Math.min(rows.length-1,WATCH.r)])+3) rowMore(R); });
+  $("wrows").style.transform="translate3d(0,"+(-WATCH.r*rh).toFixed(0)+"px,0)";
+  var R0=rows[WATCH.r], m=R0&&R0.items[R0.x];
+  if(m) $("wdet").innerHTML="<b>"+esc(m.title)+"</b><small>"+esc([m.date.slice(0,4), "★ "+m.vote.toFixed(1), m.type==="tv"?"Series":"Film", m.genres.slice(0,3).map(function(g){ return GENRE[g]||""; }).filter(Boolean).join(", "), (m.wl||WLSET[m.type+m.id])?"on your IMDb watchlist":""].filter(Boolean).join(" · "))+"</small><small style='color:var(--gold)'>"+esc(m.zh?"On 爱壹帆 · OK opens the app, search there":svBest(m)?"On "+m.svs.map(function(x){ return x.n; }).join(", ")+" · OK "+svHow(svBest(m)):m.svs?"Not on your services right now":"Checking where it streams…")+"</small><p>"+esc(m.overview)+"</p>";
+  else if(!WROWS.some(function(R){ return R.pending>0; })) $("wdet").innerHTML="<p>"+(svcsOn().length?"Nothing came back. Check the connection.":"Every service is switched off. Turn one on above.")+"</p>"; }
+function watchKey(d, k){ var rows=watchRowsOn();
+  if(WATCH.z==="bar"){
+    if(d==="left") WATCH.bi=Math.max(0,WATCH.bi-1); else if(d==="right") WATCH.bi=Math.min(WATCH.pills.length-1,WATCH.bi+1);
+    else if(d==="up"){ setLevel(L-1); return; } else if(d==="down"){ if(rows.length) WATCH.z="rows"; else { setLevel(L+1); return; } }
+    else if(k==="Enter"){ var p=WATCH.pills[WATCH.bi]; if(p) p.act(); return; } }
+  else { var R=rows[WATCH.r]; if(!R){ WATCH.z="bar"; return watchPaint(); }
+    if(d==="right"){ if(R.x+1<R.items.length) R.x++; } else if(d==="left"){ if(R.x>0) R.x--; }
+    else if(d==="down"){ if(WATCH.r+1<rows.length) WATCH.r++; else { setLevel(L+1); return; } }
+    else if(d==="up"){ if(WATCH.r>0) WATCH.r--; else WATCH.z="bar"; }
+    else if(k==="Enter"){ var m=R.items[R.x]; if(m) pickTitle(m); return; } }
+  watchPaint(); }
+function pickTitle(m, say){ say=say||toast; (m.genres||[]).forEach(function(g){ WATCH.like[g]=Math.min(8,(WATCH.like[g]||0)+1); }); watchSave();
+  if(m.zh){ var a=APPS.filter(function(x){ return /ifvod/.test(x.pkg); })[0]; if(a && B.launch(a.pkg)) return say("爱壹帆 is open. Search there for: "+m.title); return say("爱壹帆 is not installed."); }
+  toast("Finding "+m.title+"…"); whereIs(m, function(have, others){
+    if(!have.length) return say(m.title+" is not on your services"+(others.length?". It streams on "+others.slice(0,4).join(", ")+".":"."));
+    m.svcs=have; openTitle(m, say); }); }
+/* which of his switched-on services carries a title in the US */
+function whereIs(m, cb){ fetchJSON("https://api.themoviedb.org/3/"+m.type+"/"+m.id+"/watch/providers?api_key="+encodeURIComponent(CFG.tmdbKey), function(p){ var us=(((p&&p.results)||{}).US)||{}, have=[], others=[];
+  ["flatrate","free","ads"].forEach(function(k){ (us[k]||[]).forEach(function(x){ var sv=CFG.watch.filter(function(s){ return s.id===x.provider_id || (s.alt||[]).indexOf(x.provider_id)>=0; })[0];
+    if(sv && hasApp(sv.pkg) && !WATCH.set.off[sv.id]){ if(have.indexOf(sv)<0) have.push(sv); } else if(others.indexOf(x.provider_name)<0) others.push(x.provider_name); }); });
+  cb(have, others); }); }
+/* direct links: TMDB knows the Wikidata entry, Wikidata knows each service's own id for the title; Prime Video takes a search link */
+function dlProp(sv, type){ return sv===8?"P1874" : sv===350?(type==="tv"?"P9751":"P9586") : sv===1899?"P8298" : sv===337?(type==="tv"?"P7596":"P7595") : ""; }
+function dlURL(sv, type, v){ if(!/^[\w\/.:-]{4,90}$/.test(v)) return "";
+  if(sv===8) return "https://www.netflix.com/title/"+v;
+  if(sv===350) return "https://tv.apple.com/us/"+(type==="tv"?"show":"movie")+"/"+v;
+  if(sv===1899) return "https://play.hbomax.com/"+v.replace(/^\//,"");
+  if(sv===337) return "https://www.disneyplus.com/"+(type==="tv"?"series":"movies")+"/x/"+v;
+  return ""; }
+function openTitle(m, say){ say=say||toast; var svs=m.svcs.filter(function(s){ return hasApp(s.pkg); }); if(!svs.length){ say(m.title+" is on "+m.svcs.map(function(s){return s.n;}).join(", ")+", which is not installed."); return; }
+  var wd=null, i=0;
+  function fall(){ var sv=svs[0]; B.launch(sv.pkg); say(sv.n+" is open. I found no direct link for "+m.title+", so search for it there."); }
+  function go(sv, url, how){ if(B.view(sv.pkg,"",url)) say((how||"Opening ")+m.title+" on "+sv.n+"."); else fall(); }
+  function next(){ var sv=svs[i++]; if(!sv) return fall();
+    if(sv.id===9) return go(sv, "https://app.primevideo.com/search?phrase="+encodeURIComponent(m.title), "Searching Prime Video for ");
+    if(sv.id===73) return go(sv, "https://tubitv.com/search/"+encodeURIComponent(m.title), "Searching Tubi for ");
+    var prop=dlProp(sv.id,m.type), ck="dl:"+m.type+m.id+":"+sv.id, c=""; if(!prop) return next();
+    try{ c=localStorage.getItem(ck)||""; }catch(e){} if(c) return go(sv,c);
+    if(!wd) return fetchJSON("https://api.themoviedb.org/3/"+m.type+"/"+m.id+"/external_ids?api_key="+encodeURIComponent(CFG.tmdbKey), function(j){ wd=j&&j.wikidata_id; if(!wd||!/^Q\d+$/.test(wd)){ wd="-"; } i--; next(); });
+    if(wd==="-") return next();
+    fetchJSON("https://www.wikidata.org/w/api.php?action=wbgetclaims&entity="+wd+"&property="+prop+"&format=json&origin=*", function(w){ var v="", url="";
+      try{ v=String(w.claims[prop][0].mainsnak.datavalue.value); }catch(e){} url=v?dlURL(sv.id,m.type,v):"";
+      if(!url) return next(); try{ localStorage.setItem(ck,url); }catch(e){} go(sv,url); }); }
+  /* services with an exact link first, Prime Video's search link after them */
+  svs.sort(function(a,b){ return svRank(a)-svRank(b); }); next(); }
+/* "put on Severance": find the title, see which of his services has it, open it there */
+function findTitle(q, say){ if(!CFG.tmdbKey) return say("The film database key is missing.");
+  fetchJSON("https://api.themoviedb.org/3/search/multi?language=en-US&query="+encodeURIComponent(q)+"&api_key="+encodeURIComponent(CFG.tmdbKey), function(j){
+    var r=((j&&j.results)||[]).filter(function(x){ return x.media_type==="tv"||x.media_type==="movie"; })[0]; if(!r) return say("I found no film or series called \""+q+"\".");
+    var m={id:r.id, type:r.media_type, title:r.title||r.name, genres:r.genre_ids||[]};
+    whereIs(m, function(have, others){ if(!have.length) return say(m.title+" is not on your services."+(others.length?" It streams on "+others.slice(0,4).join(", ")+".":" I see no US streaming service carrying it right now."));
+      m.svcs=have; openTitle(m, say); }); }); }
+
+/* ================= house ================= */
+function buildHouse(){ var g=$("housegrid"); g.innerHTML=""; var items=[];
+  function key(icon,name,sub,act,soon){ var d=el("div","key glass it"+(soon?" soon":""),icon+"<div><b>"+esc(name)+"</b><span>"+esc(sub)+"</span></div>"); d.act=act||function(){ toast(name+": coming soon"); }; g.appendChild(d); items.push(d); }
+  key(ICON.grid,"All apps","everything installed",openAll);
+  key(ICON.amazon,"Amazon home","a 3 minute visit",function(){ B.amazonHome(180); });
+  key(ICON.gear,"Settings","TV settings",function(){ B.settings(); });
+  key(ICON.cart.replace("M3 4h3l2.4 11h10.2L21 7H7","M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"),"App store","find and install apps",function(){ if(!B.launch("com.amazon.venezia")) toast("Could not open the app store"); });
+  key(ICON.spark.replace('stroke="#d97757"','stroke="#8fd3ff"'),"Snake","a quick game · arrows steer",function(){ snakeOn(); });
+  key(ICON.music.replace('stroke="#fff"','stroke="#8fd3ff"').replace(/fill="#fff"/g,'fill="#8fd3ff"'),"Music","the house player",function(){ mpxOpen(); });
+  key(ICON.cart,"Groceries","shopping list · coming soon",null,true);
+  key(ICON.bulb,"Lights","LED strip · OK changes the colour",function(){ ledCycle(); });
+  key(ICON.bell,"Alarm","tomorrow's wake-up",function(){ hsOpen(); });
+  itemsByLevel.house=items; }
+
+/* ================= claude ================= */
+function buildClaude(){ var b=$("claudebox"); b.innerHTML="";
+  var c=el("div","glass","<div class='cap'>Talk to your TV</div><div class='say'>“Put on some jazz and dim the screen” <span>— from your phone</span></div><p>Message <b style='color:#fff;font-weight:400'>@"+esc((CFG.tg&&CFG.tg.bot)||"YourTvBot")+"</b> on Telegram. Just talk: <i>put on Netflix</i> · <i>play some jazz</i> · <i>show me some art</i> · <i>tell everyone dinner is ready</i> · <i>start the party</i>. Or share any YouTube link.</p>"); c.id="cmdline";
+  var party=el("div","btn it","✦ Party mode"); party.act=function(){ partyOn(); }; c.appendChild(party);
+  var l=el("div","",ICON.spark+"<div class='l1'>Made with ♥ by Claude</div><div class='l2'>for "+esc(CFG.name)+" · "+esc(CFG.home.n)+" · 2026</div>"); l.id="love";
+  b.appendChild(c); b.appendChild(l); itemsByLevel.claude=[party]; }
+
+/* ================= gallery ================= */
+var GKINDS=[["mix","Mix"],["nature","Nature"],["art","Art"],["cities","Cities"]];
+function buildGallery(){ var bar=$("gbar"); bar.innerHTML=""; var items=[];
+  GKINDS.forEach(function(k){ var p=el("div","pill"+(CFG.wallKind===k[0]?" sel":""),k[1]); p.act=function(){ CFG.wallKind=k[0]; buildGallery(); fi.gallery=GKINDS.indexOf(k); paintItems(); wallNext(); }; bar.appendChild(p); items.push(p); });
+  var about=el("div","pill","ⓘ About this picture"); about.act=function(){ if(!wallCur) return; openInfo((wallCur.kind||"").toUpperCase()+(wallCur.by?" · "+wallCur.by:""), wallCur.name, wallCur.desc||"No description on file for this one.", wallCur.page, "Scan to explore it on your phone"); };
+  var prev=el("div","pill","◀ Previous"); prev.act=function(){ if(!wallPrev()) toast("This is the first picture"); };
+  var next=el("div","pill","Next ▶"); next.act=function(){ wallNext(); };
+  var party=el("div","pill","✦ Party"); party.act=function(){ partyOn(); };
+  [prev,about,next,party].forEach(function(p){ bar.appendChild(p); items.push(p); });
+  itemsByLevel.gallery=items; if(fi.gallery==null) fi.gallery=6; }
+function galleryWake(){ $("gbar").classList.remove("idle"); $("gcap").classList.remove("idle"); clearTimeout(gIdleT);
+  gIdleT=setTimeout(function(){ if(LEVELS[L]==="gallery" && !overlay){ $("gbar").classList.add("idle"); $("gcap").classList.add("idle"); } }, 9000); }
+function paintCaption(){ if(!wallCur){ $("credit").textContent=""; return; }
+  $("credit").textContent=wallCur.name+(wallCur.by?" · "+wallCur.by:"");
+  $("gkind").textContent=(wallCur.kind||"")+(wallCur.by?" · "+wallCur.by:""); $("gtitle").textContent=wallCur.name; }
+
+/* ================= wallpaper ================= */
+function gotArt(i, txt){ var Q=CFG.art[i]; if(!Q) return;
+  try{ var pages=((JSON.parse(txt).query)||{}).pages||{}, added=0;
+    Object.keys(pages).forEach(function(k){ var pg=pages[k], ii=(pg.imageinfo||[])[0]; if(!ii||!ii.thumburl) return;
+      var r=ii.width/ii.height; if(r<1.25||r>2.3||ii.width<1800) return; if(!/\.(jpe?g|png)$/i.test(pg.title)) return;
+      var md=ii.extmetadata||{};
+      walls.push({u:ii.thumburl, kind:Q[0], page:ii.descriptionurl||"https://commons.wikimedia.org/",
+        name:pg.title.replace(/^File:/,"").replace(/\.[a-z]+$/i,"").replace(/_/g," ").slice(0,80),
+        by:strip((md.Artist||{}).value||"").replace(/^(this )?(photo|image|picture) (was )?(taken|created|made) by /i,"").replace(/^(photo(graph)?( by)?|author|user):?\s*/i,"").slice(0,44), desc:strip((md.ImageDescription||{}).value||"").slice(0,700)}); added++; });
+    if(!added) return;
+    if(!wallStarted){ wallStarted=true; wallNext(); } }catch(e){} }
+function pool(){ return walls.filter(function(w){ return CFG.wallKind==="mix" || w.kind===CFG.wallKind; }); }
+var wHist=[], wPos=-1, wallTouched=0;
+function wallShow(w, fail){ var im=new Image();
+  im.onload=function(){ var a=$("wall"), b=$("wall2"), show=wflip?a:b, hide=wflip?b:a;
+    show.style.backgroundImage="url('"+w.u+"')"; show.style.opacity=1; hide.style.opacity=0; wflip=!wflip; wallCur=w; paintCaption(); };
+  im.onerror=fail||function(){}; im.src=w.u; }
+function wallNext(){ if(wPos<wHist.length-1){ wPos++; return wallShow(wHist[wPos]); }
+  var p=pool();
+  if(!p.length){ if(!wallStarted) $("wall").style.background="radial-gradient(120% 90% at 20% 10%, #2b2440 0%, #14121c 45%, #08080c 100%)"; return; }
+  var w=p[Math.floor(Math.random()*p.length)]; if(p.length>1 && w===wallCur) w=p[(p.indexOf(w)+1)%p.length];
+  wHist.push(w); if(wHist.length>40) wHist.shift(); wPos=wHist.length-1;
+  wallShow(w, function(){ var k=walls.indexOf(w); if(k>=0) walls.splice(k,1); k=wHist.indexOf(w); if(k>=0){ wHist.splice(k,1); wPos=wHist.length-1; } setTimeout(wallNext,1200); }); }
+function wallPrev(){ if(wPos<=0) return false; wallTouched=Date.now(); wPos--; wallShow(wHist[wPos]); return true; }
+function loadArt(){ shuffle(CFG.art.map(function(q,i){return i;})).forEach(function(i,n){ var q=CFG.art[i][1];
+  var term=q.indexOf("incategory:")===0 ? q+" filetype:bitmap" : 'incategory:"Featured pictures on Wikimedia Commons" '+q;
+  setTimeout(function(){ B.fetch("art"+i,"https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=8&gsrsort=random&gsrsearch="+encodeURIComponent(term)+
+    "&prop=imageinfo&iiprop="+encodeURIComponent("url|size|extmetadata")+"&iiurlwidth=1920&iiextmetadatafilter="+encodeURIComponent("Artist|ImageDescription")+"&format=json&origin=*"); }, n*900); }); }
+
+/* ================= levels and focus ================= */
+function setLevel(n){ n=Math.max(0,Math.min(LEVELS.length-1,n)); if(n===L) return; L=n; var name=LEVELS[L];
+  LEVELS.forEach(function(x){ $(x).classList.toggle("on", x===name); });
+  document.body.className=document.body.className.replace(/\bL-\w+|\bspace\b/g,"").trim()+" L-"+name+(L>=2?" space":"");
+  $("tabs").innerHTML=LEVELS.slice(2).map(function(x){ return '<div class="'+(x===name?"on":"")+'">'+TABN[x]+'</div>'; }).join("");
+  if(name==="main") mainFocus="ring"; if(name==="gallery") galleryWake(); watchPaint();
+  if(fi[name]==null) fi[name]=0; paintItems(); layoutOrbit(); }
+function paintItems(){ var name=LEVELS[L], its=itemsByLevel[name]||[]; if(fi[name]>=its.length) fi[name]=Math.max(0,its.length-1);
+  Object.keys(itemsByLevel).forEach(function(k){ (itemsByLevel[k]||[]).forEach(function(e,i){ e.classList.toggle("f", k===name && i===fi[k] && !overlay); }); }); }
+function geo(list, cur, dir){ var a=list[cur]; if(!a) return -1; var r=a.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2, best=-1, bs=1e9;
+  list.forEach(function(e,i){ if(i===cur) return; var q=e.getBoundingClientRect(), x=q.left+q.width/2, y=q.top+q.height/2, dx=x-cx, dy=y-cy, p, s;
+    if(dir==="right"){ if(dx<8) return; p=dx; s=Math.abs(dy); } else if(dir==="left"){ if(dx>-8) return; p=-dx; s=Math.abs(dy); }
+    else if(dir==="down"){ if(dy<8) return; p=dy; s=Math.abs(dx); } else { if(dy>-8) return; p=-dy; s=Math.abs(dx); }
+    var sc=p+s*2.2; if(sc<bs){ bs=sc; best=i; } }); return best; }
+
+/* ================= overlays ================= */
+var infoAct=null;
+function openInfo(src, title, body, link, qrText, act){ overlay="info"; infoAct=act||null; var o=$("info"); o.className="ov on";
+  o.querySelector(".src").textContent=src||""; o.querySelector("h1").textContent=title||""; o.querySelector("p").textContent=body||"";
+  var q=o.querySelector(".qr"); if(link){ q.style.display=""; q.querySelector("img").src=qrURL(link); q.querySelector("div").textContent=qrText||""; } else q.style.display="none";
+  paintItems(); }
+function openAll(){ overlay="all"; $("all").className="ov on"; var g=$("grid"); g.innerHTML=""; gridItems=[];
+  APPS.filter(function(a){ return CFG.hidden.indexOf(a.pkg)<0; }).forEach(function(a){ var t=el("div","tile it"), ar=art(a.pkg);
+    if(ar){ t.style.backgroundImage="url("+ar.src+")"; if(ar.kind==="I"){ t.className+=" icon"; t.appendChild(el("div","lab",esc(a.label))); } } else t.appendChild(el("div","lab",esc(a.label)));
+    t.act=function(){ if(!B.launch(a.pkg)) toast("Could not open "+a.label); }; g.appendChild(t); gridItems.push(t); });
+  gi=0; paintGrid(); paintItems(); }
+function paintGrid(){ gridItems.forEach(function(t,i){ t.classList.toggle("f", i===gi); }); }
+function closeOv(){ overlay=null; $("info").className="ov"; $("all").className="ov"; paintItems(); layoutOrbit(); }
+window.onBack=function(){ if(SNAKE.on){ snakeOff(); return; } if(PG.on){ pgOff(); return; } if(PARTY.on){ partyOff(); return; } if(overlay) closeOv(); else if(L!==1) setLevel(1); };
+
+/* ================= banner ================= */
+var bannerT; function banner(text, label, secs){ var b=$("banner"); b.innerHTML=""; if(label){ b.appendChild(el("small","",esc(label))); } b.appendChild(document.createTextNode(String(text).slice(0,220)));
+  b.style.display="block"; clearTimeout(bannerT); bannerT=setTimeout(function(){ b.style.display="none"; }, (secs||12)*1000); }
+
+/* ================= party ================= */
+var PARTY={on:false, queue:[], guests:{}};
+function partyLink(){ return "https://t.me/"+((CFG.tg&&CFG.tg.bot)||"YourTvBot")+"?start=party"; }
+function partyOn(){ if(PARTY.on) return; PARTY.on=true; PARTY.queue=[]; PARTY.guests={}; $("pwall").innerHTML=""; paintQueue();
+  $("pjoin").querySelector("img").src=qrURL(partyLink()); document.body.classList.add("party"); wallNext(); }
+function partyOff(){ PARTY.on=false; document.body.classList.remove("party"); setLevel(1); layoutOrbit(); }
+function partyGreet(name){ var g=$("pgreet"); g.querySelector("b").textContent=name; g.className=""; void g.offsetWidth; g.className="on"; }
+function partyBubble(name, text){ var w=$("pwall"), b=el("div","bub"); b.appendChild(el("small","",esc(name))); b.appendChild(document.createTextNode(text)); w.appendChild(b);
+  while(w.children.length>5) w.removeChild(w.firstChild); }
+function paintQueue(){ var q=$("pqueue"); q.innerHTML='<div class="cap" style="color:var(--gold)">Up next</div>';
+  if(!PARTY.queue.length) q.appendChild(el("div","q","<small>empty</small>Share a YouTube link to add a song"));
+  PARTY.queue.slice(0,6).forEach(function(x){ var d=el("div","q"); d.appendChild(el("small","",esc(x.name))); d.appendChild(document.createTextNode(x.title)); q.appendChild(d); }); }
+function partyPlayNext(){ var x=PARTY.queue.shift(); paintQueue(); if(!x){ toast("No songs in the queue yet"); return; }
+  B.view(CFG.youtube.pkg, CFG.youtube.cls, "https://www.youtube.com/watch?v="+x.id); }
+
+/* ================= party extras: lights, photos, rolling lines, word game, snake ================= */
+function lights(on){ document.body.classList.toggle("lights", !!on); }
+var PHOTO={on:false,t:0};
+function photoShow(url, who, secs){ var p=$("photo"); p.style.backgroundImage="url('"+url+"')"; p.querySelector("span").textContent=who?"from "+who:""; p.style.display="block"; PHOTO.on=true; PHOTO.url=url;
+  clearTimeout(PHOTO.t); PHOTO.t=setTimeout(photoOff,(secs||90)*1000); }
+function photoOff(){ PHOTO.on=false; $("photo").style.display="none"; clearTimeout(PHOTO.t); }
+function tgPhoto(m, name, secs, chat){ var ph=m.photo[m.photo.length-1]; if(!ph||!/^[\w-]+$/.test(ph.file_id)) return;
+  fetchJSON("https://api.telegram.org/bot"+CFG.tg.token+"/getFile?file_id="+ph.file_id, function(j){ var fp=j&&j.ok&&j.result&&j.result.file_path;
+    if(!fp||!/^[\w\/.-]+$/.test(fp)) return tgSay(chat,"I could not load that photo.");
+    B.front&&B.front(); photoShow("https://api.telegram.org/file/bot"+CFG.tg.token+"/"+fp, name, secs); if(m.caption) banner(String(m.caption).slice(0,200), name+" says", 15);
+    tgSay(chat,"Your photo is on the TV."+(secs>=60?" Say \"clear\" to take it down.":"")); }); }
+var linesT;
+function showLines(arr, label){ clearInterval(linesT); var i=0; arr=arr.slice(0,10); if(!arr.length) return;
+  function one(){ if(i>=arr.length){ clearInterval(linesT); return; } banner(String(arr[i++]).slice(0,200), label||"", 8); } one(); linesT=setInterval(one, 8500); }
+function clearScreen(){ photoOff(); clearInterval(linesT); $("banner").style.display="none"; lights(false); }
+var WORDS=[["a city","CHICAGO"],["a city","MADRID"],["a city","SHANGHAI"],["a city","BARCELONA"],["a city","ISTANBUL"],["a film","GLADIATOR"],["a film","INCEPTION"],["a film","CASABLANCA"],["a film","PARASITE"],["a film","INTERSTELLAR"],
+  ["food","PAELLA"],["food","DUMPLINGS"],["food","TIRAMISU"],["food","CROQUETAS"],["food","GUACAMOLE"],["a drink","MARGARITA"],["a drink","ESPRESSO"],["a drink","SANGRIA"],["an animal","FLAMINGO"],["an animal","OCTOPUS"],["an animal","KANGAROO"],
+  ["at a party","KARAOKE"],["at a party","CONFETTI"],["at a party","DANCEFLOOR"],["a country","PORTUGAL"],["a country","ARGENTINA"],["a country","THAILAND"],["a band","QUEEN"],["a band","COLDPLAY"],["a singer","ROSALIA"],["a singer","SHAKIRA"],
+  ["a sport","BASKETBALL"],["a sport","SURFING"],["an instrument","SAXOPHONE"],["an instrument","UKULELE"],["in the kitchen","CORKSCREW"],["something you say","CHEERS"],["a language","MANDARIN"],["a language","ITALIAN"]];
+var GAME={on:false, word:"", hint:"", got:{}, wrong:[], score:{}, order:[], n:0, t:0};
+function gameOn(){ if(!GAME.order.length) GAME.order=shuffle(WORDS.map(function(_,i){ return i; })); GAME.on=true; GAME.score=GAME.score||{}; gameNew(); }
+function gameNew(){ var w=WORDS[GAME.order[GAME.n++%GAME.order.length]]; GAME.word=w[1]; GAME.hint=w[0]; GAME.got={}; GAME.wrong=[]; GAME.over=false; gamePaint(); }
+function gameOff(){ GAME.on=false; clearTimeout(GAME.t); $("game").style.display="none"; }
+function gamePaint(msg){ var g=$("game"); g.style.display="block";
+  g.querySelector(".gw").textContent=GAME.word.split("").map(function(c){ return (GAME.over||GAME.got[c])?c:"_"; }).join("");
+  g.querySelector(".gh").textContent=msg||("Clue: "+GAME.hint); g.querySelector(".gx").textContent=GAME.wrong.join(" ");
+  var sc=Object.keys(GAME.score).sort(function(a,b){ return GAME.score[b]-GAME.score[a]; }).slice(0,6).map(function(k){ return k+" "+GAME.score[k]; }).join("   ·   ");
+  g.querySelector(".gs").textContent=sc; g.querySelector(".gi").textContent="Text one letter, or the whole word, to @"+((CFG.tg&&CFG.tg.bot)||"YourTvBot")+" · "+(8-GAME.wrong.length)+" misses left"; }
+/* a guess from anyone in the room; returns true when the message was a guess */
+function gameGuess(name, text, chat){ if(!GAME.on||GAME.over) return false; var g=norm(text).toUpperCase().replace(/[^A-ZÑ]/g,""); if(!g) return false;
+  if(g.length===1){ if(GAME.got[g]||GAME.wrong.indexOf(g)>=0){ tgSay(chat,g+" was already tried."); return true; }
+    if(GAME.word.indexOf(g)>=0){ GAME.got[g]=1; if(GAME.word.split("").every(function(c){ return GAME.got[c]; })) return gameWin(name, chat); gamePaint(); tgSay(chat,"Yes, there is a "+g+"."); }
+    else { GAME.wrong.push(g); if(GAME.wrong.length>=8){ GAME.over=true; gamePaint("Nobody got it. It was "+GAME.word+"."); GAME.t=setTimeout(function(){ if(GAME.on) gameNew(); },7000); tgSay(chat,"No "+g+". That was the last miss."); } else { gamePaint(); tgSay(chat,"No "+g+"."); } }
+    return true; }
+  if(g===GAME.word) return gameWin(name, chat);
+  if(g.length===GAME.word.length && text.trim().indexOf(" ")<0){ tgSay(chat,"Not "+g+". Keep trying."); return true; }
+  return false; }
+function gameWin(name, chat){ GAME.over=true; GAME.score[name]=(GAME.score[name]||0)+1; gamePaint(name+" got it!"); partyGreet(name); tgSay(chat,"You got it: "+GAME.word+". A new word is coming."); GAME.t=setTimeout(function(){ if(GAME.on) gameNew(); },6000); return true; }
+var SNAKE={on:false, t:0, W:32, H:18};
+function snakeOn(){ B.front&&B.front(); var c=$("snake"); c.width=window.innerWidth; c.height=window.innerHeight; c.style.display="block"; SNAKE.on=true; snakeNew(); }
+function snakeNew(){ SNAKE.s=[[8,9],[7,9],[6,9]]; SNAKE.d=[1,0]; SNAKE.nd=[1,0]; SNAKE.dead=false; SNAKE.score=0; snakeFood(); clearInterval(SNAKE.t); SNAKE.t=setInterval(snakeStep,120); snakeDraw(); }
+function snakeFood(){ do { SNAKE.f=[Math.floor(Math.random()*SNAKE.W), Math.floor(Math.random()*SNAKE.H)]; } while(SNAKE.s.some(function(p){ return p[0]===SNAKE.f[0]&&p[1]===SNAKE.f[1]; })); }
+function snakeOff(){ SNAKE.on=false; clearInterval(SNAKE.t); $("snake").style.display="none"; }
+function snakeStep(){ var S=SNAKE; S.d=S.nd; var h=[(S.s[0][0]+S.d[0]+S.W)%S.W, (S.s[0][1]+S.d[1]+S.H)%S.H];
+  if(S.s.some(function(p){ return p[0]===h[0]&&p[1]===h[1]; })){ S.dead=true; clearInterval(S.t); try{ S.best=Math.max(S.score, +(localStorage.getItem("snakebest")||0)); localStorage.setItem("snakebest",S.best); }catch(e){} return snakeDraw(); }
+  S.s.unshift(h); if(h[0]===S.f[0]&&h[1]===S.f[1]){ S.score++; snakeFood(); } else S.s.pop(); snakeDraw(); }
+function snakeDraw(){ var S=SNAKE, c=$("snake"), x=c.getContext("2d"), cw=c.width/S.W, ch=c.height/S.H; x.fillStyle="#05070c"; x.fillRect(0,0,c.width,c.height);
+  x.fillStyle="#e8c27a"; x.beginPath(); x.arc((S.f[0]+.5)*cw,(S.f[1]+.5)*ch,cw*.34,0,7); x.fill();
+  S.s.forEach(function(p,i){ x.fillStyle=i?"#4fb4ee":"#f1f4f8"; x.fillRect(p[0]*cw+2,p[1]*ch+2,cw-4,ch-4); });
+  x.fillStyle="rgba(241,244,248,.75)"; x.font="300 "+Math.round(c.height*.035)+"px Helvetica, Arial"; x.textAlign="left"; x.fillText("Snake · "+S.score, cw, ch*1.1);
+  if(S.dead){ x.textAlign="center"; x.font="200 "+Math.round(c.height*.1)+"px Helvetica, Arial"; x.fillStyle="#fff"; x.fillText("Game over · "+S.score, c.width/2, c.height/2);
+    x.font="300 "+Math.round(c.height*.032)+"px Helvetica, Arial"; x.fillStyle="rgba(241,244,248,.7)"; x.fillText("Best "+(S.best||S.score)+" · OK plays again · Back leaves", c.width/2, c.height/2+c.height*.08); } }
+function snakeKey(d, k){ var S=SNAKE, v={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]}[d];
+  if(v){ if(v[0]!==-S.d[0]||v[1]!==-S.d[1]) S.nd=v; } else if(k==="Enter"){ if(S.dead) snakeNew(); } else snakeOff(); }
+
+/* ================= telegram: the phone talks to the TV ================= */
+var TG={off:0, busy:false, t:0, last:{}, hist:[], born:Math.floor(Date.now()/1000)};
+function tgStart(){ if(MOCK||!CFG.tg||!CFG.tg.token) return; try{ TG.off=+(localStorage.getItem("tgoff")||0); }catch(e){}
+  tgPoll(); setInterval(function(){ if(TG.busy && Date.now()-TG.t>70000) TG.busy=false; tgPoll(); }, 15000); }
+function tgPoll(){ if(TG.busy) return; TG.busy=true; TG.t=Date.now();
+  var u="https://api.telegram.org/bot"+CFG.tg.token+"/getUpdates?timeout=25&allowed_updates=%5B%22message%22%5D&offset="+TG.off;
+  if(B.poll) B.poll("tg",u); else B.fetch("tg",u.replace("timeout=25","timeout=8")); }
+function tgGot(b64){ TG.busy=false; var ok=false;
+  try{ var j=JSON.parse(decode(b64)); ok=!!j.ok; (j.result||[]).forEach(function(up){ TG.off=up.update_id+1; if(up.message) { try{ tgMessage(up.message); }catch(e){} } });
+    try{ localStorage.setItem("tgoff",TG.off); }catch(e){} }catch(e){}
+  setTimeout(tgPoll, ok?300:6000); }
+function tgSay(chat, text){ if(MOCK){ (window.SAID=window.SAID||[]).push(text); return; } B.fetch("tgs","https://api.telegram.org/bot"+CFG.tg.token+"/sendMessage?chat_id="+chat+"&text="+encodeURIComponent(text)); }
+function ytId(t){ var m=/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/live\/)([\w-]{11})/.exec(t||""); return m?m[1]:""; }
+function findApp(q){ q=q.toLowerCase().replace(/[^a-z0-9一-鿿]+/g,""); if(!q) return null; var best=null;
+  var alias={hbo:"hbo",max:"hbo",appletv:"apple",apple:"apple",disney:"disney",pluto:"pluto",tubi:"tubi",netflix:"netflix",youtube:"youtube",directv:"directv",yifan:"ifvod",aiyifan:"ifvod","爱壹帆":"ifvod",prime:"amazon"};
+  var want=alias[q]||q;
+  APPS.forEach(function(a){ var l=(a.label+" "+a.pkg).toLowerCase().replace(/[^a-z0-9一-鿿]+/g,""); if(!best && l.indexOf(want)>=0 && CFG.hidden.indexOf(a.pkg)<0) best=a; });
+  return best; }
+var TGHELP="I'm your TV. Talk to me normally, for example:\n• put on Netflix\n• play some jazz\n• show me some art (or nature, cities)\n• what's in the news?\n• what should I watch?\n• tell everyone dinner is ready\n• put on Severance (opens it in its app)\n• give me a quote · previous quote\n• next picture · previous picture\n• start the party · party lights · word game · snake\n• go home\nSend a photo and it fills the screen. Share any YouTube link and it plays here.";
+var PARTYHELP="Party mode turns the TV into the party wall. Say \"start the party\" and a QR code appears. Guests scan it, land in this bot, and can: say hi (the TV greets them by name), write messages that pop up on the wall, request songs by name or YouTube link, and send a photo for the big screen. The queue shows on screen; you play the next one with OK on the remote or by telling me \"next song\". Extras: \"party lights\", \"word game\" (everyone guesses from their phone), \"snake\". Say \"party off\" to end it.";
+function norm(x){ return String(x).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[¿?¡!.,;:"“”]/g," ").replace(/\s+/g," ").trim(); }
+var APPWORDS=[["netflix","netflix"],["hbo","hbo"],["max","hbo"],["disney","disney"],["apple tv","apple"],["appletv","apple"],["tubi","tubi"],["pluto","pluto"],["youtube","youtube"],["you tube","youtube"],
+  ["directv","directv|com.att.tv"],["direct tv","directv|com.att.tv"],["yifan","ifvod"],["aiyifan","ifvod"],["爱壹帆","ifvod"],["chinese shows","ifvod"],["chinese tv","ifvod"],["localsend","localsend"],["downloader","downloader"]];
+function appIn(n){ var hit=null; APPWORDS.forEach(function(w){ if(hit) return; var i=n.indexOf(w[0]); if(i<0) return; if(w[0].length<4 && !new RegExp("(^| )"+w[0]+"( |$)").test(n)) return;
+    var re=new RegExp(w[1]); APPS.forEach(function(a){ if(!hit && re.test((a.label+" "+a.pkg).toLowerCase()) && CFG.hidden.indexOf(a.pkg)<0) hit=a; }); });
+  if(!hit) APPS.forEach(function(a){ var l=norm(a.label); if(!hit && l.length>3 && l!=="home" && a.pkg!=="io.casalobo.home" && n.indexOf(l)>=0 && CFG.hidden.indexOf(a.pkg)<0) hit=a; });
+  return hit; }
+/* Understand a sentence. Returns {a:action, x:argument}. Rules first (instant, offline); the language model, when configured, takes what the rules miss. */
+function understand(text){ var n=norm(text), m;
+  if(/^\/start/.test(n) || /^(help|ayuda|\/help|hi|hello|hola|hey)$/.test(n) || /what can (you|i) (do|say|ask)|que puedes hacer/.test(n)) return {a:"help"};
+  if(/^(please )?(go |take me |get me |bring me )?(back )?(to )?(the )?(home|inicio|casa|casa lobo|home screen)( please)?$/.test(n) || /^(vuelve|volver)( a casa| al inicio)?$/.test(n)) return {a:"home"};
+  if(/(hide|remove|close|get rid of|quita|esconde)\b.*\b(music|player|song|now playing|video)\b.*\b(icon|bar|box|thing|window|player|widget|card)|(hide|close) the player/.test(n)) return {a:"player", x:"hide"};
+  if(/(show|open|bring back)\b.*\b(music )?(player|queue)\b/.test(n)) return {a:"player", x:"open"};
+  if((m=/^(?:queue|add|queue up)\s+(.+?)(?:\s+to (?:the )?(?:queue|list|playlist))?$/.exec(n)) && !/party|fiesta/.test(n)) return {a:"queue", x:m[1]};
+  if(/(previous|last|go back).*(song|track|cancion)/.test(n)) return {a:"prevsong"};
+  if(/^(clear|clean|hide|quita|limpia|borra)\b/.test(n) && !/party|fiesta/.test(n)) return {a:"clear"};
+  if(/\b(snake|serpiente)\b/.test(n)) return {a:"game", x:/(stop|end|quit|off|para|quita)/.test(n)?"off":"snake"};
+  if(/\b(hangman|ahorcado)\b|(word|guess|guessing|palabras?|adivina\w*)\b.*\b(game|juego)|(game|juego)\b.*\b(word|palabra)/.test(n)) return {a:"game", x:/(stop|end|quit|off|para|quita|termina)/.test(n)?"off":"word"};
+  if(/(stop|end|quit|para|termina|quita) (the |el )?(game|juego)/.test(n)) return {a:"game", x:"off"};
+  if((m=/\b(?:led strip|leds?|strip|tira(?: led)?)\b\s*(?:to |a |en )?(.*)$/.exec(n))) return {a:"led", x:(/\b(off|apaga)\b/.test(n)?"off":/\b(scan|find|connect|busca|conecta)\b/.test(n)?"scan":(m[1].replace(/\b(please|the|lights?|colou?r|turn|on|set|make it|put)\b/g,"").trim()||"on"))};
+  if(/\b(lights|luces|disco|strobe)\b/.test(n)) return {a:"lights", x:/(off|stop|no more|apaga|quita|sin)/.test(n)?"off":/(soft|sooth|calm|slow|chill|suave|tranquil)/.test(n)?"soft":/(wild|fast|crazy|strobe|drastic|rapid|loca)/.test(n)?"wild":"party"};
+  if(/^(pause|pausa|para la musica|pause the music)$/.test(n)) return {a:"pause"};
+  if(/^(resume|continue|sigue|continua|unpause)$/.test(n)) return {a:"resume"};
+  if(/^(stop|stop the music|music off|quita la musica|apaga la musica|silence)$/.test(n)) return {a:"stopmusic"};
+  if(/\b(trivia|quiz)\b/.test(n)) return {a:"game", x:"trivia"};
+  if(/\b(charades|mimica)\b/.test(n)) return {a:"game", x:"charades"};
+  if(/\b(pictionary|draw and guess|drawing game)\b/.test(n)) return {a:"game", x:"draw"};
+  if(/\b(cards|never have i ever|truth or dare|most likely to|would you rather|yo nunca)\b/.test(n)) return {a:"game", x:"cards"};
+  if(/\b(drinking|beber)\b.*\b(mode|modo)\b/.test(n)) return {a:"drink", x:/(off|stop|no|quita|sin)/.test(n)?"off":"on"};
+  if(/(previous|last|go back|anterior|vuelve).*(picture|photo|wallpaper|image|painting|one|foto|imagen|fondo|cuadro)/.test(n) || /what was (that|the last) (picture|photo|painting|image)/.test(n)) return {a:"prevpic"};
+  if(/(previous|last|anterior|go back).*(quote|proverb|saying|cita|frase|refran)/.test(n) || /what was (that|the last) (quote|proverb|saying)/.test(n)) return {a:"prevquote"};
+  if(/(next|skip|another|siguiente|otro) (video|result|one)$/.test(n)) return {a:"ytnext"};
+  if(/(party|fiesta)/.test(n)){
+    if(/(how|what|como|explain|explica|work|funciona)/.test(n)) return {a:"partyhelp"};
+    if(/(off|over|stop|end|finish|kill|quit|termina|acaba|para|apaga|no more)/.test(n)) return {a:"partyoff"};
+    return {a:"partyon"}; }
+  if((m=/^(?:say|tell (?:them|everyone|everybody|the guests|people)(?: that)?|announce|show (?:the )?(?:message|text)|write|display|di|diles|dile a todos|escribe|anuncia)\s+([\s\S]+)/i.exec(text.trim()))) return {a:"say", x:m[1].replace(/^(that|que)\s+/i,"")};
+  if(/(next|skip|siguiente|otra) (song|track|cancion)/.test(n) || /^play next$/.test(n)) return {a:"nextsong"};
+  var app=appIn(n), wantsPlay=(m=/^(?:can you |could you |please |porfa |por favor )?(?:play|put on|listen to|i want to (?:hear|listen to|watch)|i wanna (?:hear|watch)|search(?: for)?|find|pon|ponme|reproduce|busca|quiero (?:oir|escuchar|ver))\s+(?:me\s+)?(?:some |a |the |un poco de |algo de )?(.+)/.exec(n));
+  if(app && (!wantsPlay || norm(wantsPlay[1]).split(" ").length<=3)) return {a:"open", x:app};
+  if(wantsPlay){ var q=wantsPlay[1].replace(/\b(on|en) (youtube|the tv|la tele)\b/g,"").replace(/\bplease\b|\bpor favor\b/g,"").trim();
+    if(/^(music|musica|some music)$/.test(q)) return {a:"music"};
+    if(/^(the )?news$|^noticias$/.test(q)) return {a:"level", x:"world"};
+    if(q) return {a:"play", x:q}; }
+  if(/(next|another|new|change|different|otra|otro|siguiente|cambia)\b.*(picture|photo|wallpaper|image|background|painting|one|foto|imagen|fondo|cuadro)/.test(n) || /^(next|siguiente|otra)$/.test(n)) return {a:"nextpic"};
+  if(/(what|who|where|que|quien|donde).*(picture|photo|painting|image|wallpaper|foto|cuadro|imagen|this\b)/.test(n) || /about (this|the) (picture|photo|painting)/.test(n)) return {a:"aboutpic"};
+  if(/\b(art|arts|painting|paintings|arte|cuadros|pinturas|museum)\b/.test(n)) return {a:"kind", x:"art"};
+  if(/\b(nature|landscape|landscapes|mountains|naturaleza|paisaje|paisajes)\b/.test(n)) return {a:"kind", x:"nature"};
+  if(/\b(city|cities|skyline|skylines|ciudad|ciudades)\b/.test(n)) return {a:"kind", x:"cities"};
+  if(/\b(mix|everything|a bit of everything|de todo|mezcla)\b/.test(n)) return {a:"kind", x:"mix"};
+  if(/\b(gallery|wallpaper|just the picture|clean screen|galeria)\b/.test(n)) return {a:"level", x:"gallery"};
+  if(/\b(quote|proverb|saying|wisdom|inspire|inspiration|cita|refran|frase|proverbio)\b/.test(n)) return {a:"quote"};
+  if(/\b(news|headlines|world|noticias|titulares)\b/.test(n) || /what s (happening|going on|new)/.test(n)) return {a:"level", x:"world"};
+  if(/what (to|should i|can i|do i) watch|something to watch|recommend|movie night|que (ver|veo|puedo ver)|recomienda|\bwatch\b/.test(n)) return {a:"level", x:"watch"};
+  if(/\b(settings|ajustes|configuracion)\b/.test(n)) return {a:"settings"};
+  if(/\bamazon\b/.test(n)){ m=/(\d+)\s*(s|sec|second|seconds|segundos|m|min|minute|minutes|minutos)\b/.exec(n); return {a:"amazon", x: m ? (+m[1])*(/^s/.test(m[2])?1:60) : 180}; }
+  if(/\b(house|all apps|apps|aplicaciones)\b/.test(n)) return {a:"level", x:"house"};
+  if(/\b(music|musica)\b/.test(n)) return {a:"music"};
+  if(/\b(time|hora)\b/.test(n)) return {a:"time"};
+  if(/\b(weather|temperature|cold|tiempo hace|frio|temperatura)\b/.test(n)) return {a:"weather"};
+  if(/\b(home|go back|back|main screen|orbit|inicio|vuelve|casa)\b/.test(n)) return {a:"home"};
+  if(app) return {a:"open", x:app};
+  return {a:"unknown"}; }
+var YTS={list:[], i:0};
+function ytSearch(q, cb, embed){ if(!CFG.ytKey){ cb(null); return; }
+  fetchJSON("https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=10"+(embed?"&videoEmbeddable=true&videoSyndicated=true":"")+"&q="+encodeURIComponent(q)+"&key="+encodeURIComponent(CFG.ytKey), function(j){
+    var l=((j&&j.items)||[]).filter(function(it){ return it.id&&/^[\w-]{11}$/.test(it.id.videoId||""); }).map(function(it){ return {id:it.id.videoId, title:strip(it.snippet.title).slice(0,90)}; });
+    if(!l.length) return cb(null); YTS.list=l; YTS.i=0; cb(l[0]); }, 14000); }
+function playYT(id){ B.view(CFG.youtube.pkg, CFG.youtube.cls, "https://www.youtube.com/watch?v="+id); }
+function doAction(u, chat, name, text){ var a=u.a;
+  if(a==="help") return tgSay(chat,TGHELP);
+  if(a==="partyhelp") return tgSay(chat,PARTYHELP);
+  if(a==="partyoff"){ partyOff(); return tgSay(chat,"Party over. The house is yours again."); }
+  if(a==="partyon"){ B.front&&B.front(); partyOn(); return tgSay(chat,"Party mode is on. Guests join here: "+partyLink()+"\n\nAsk me \"how does the party work?\" for the details."); }
+  if(a==="nextsong"){ if(!PARTY.queue.length) return tgSay(chat,"The queue is empty."); var t0=PARTY.queue[0].title; partyPlayNext(); return tgSay(chat,"Playing: "+t0); }
+  if(a==="say"){ B.front&&B.front(); banner(u.x, CFG.name+" says", 15); return tgSay(chat,"On screen."); }
+  if(a==="open"){ if(B.launch(u.x.pkg)) return tgSay(chat,"Opening "+u.x.label+"."); return tgSay(chat,"Could not open "+u.x.label+"."); }
+  if(a==="play"){ if(!CFG.ytKey) return tgSay(chat,"I can't search YouTube by words yet. Share a YouTube link and I'll play it.");
+    tgSay(chat,"Looking for \""+u.x+"\"…");
+    return ytSearch(u.x, function(r){ if(!r) return tgSay(chat,"I found nothing for \""+u.x+"\".");
+      if(PARTY.on){ PARTY.queue.push({id:r.id,name:name,title:r.title}); paintQueue(); return tgSay(chat,"Queued: "+r.title); }
+      playYT(r.id); tgSay(chat,"Playing: "+r.title); }); }
+  if(a==="music"){ B.launch(CFG.youtube.pkg); return tgSay(chat,"YouTube is open; your mixes are on its home. Or tell me what to play."); }
+  if(a==="nextpic"){ wallNext(); return tgSay(chat,"Next picture."); }
+  if(a==="prevpic"){ if(!wallPrev()) return tgSay(chat,"That was the first picture since the TV woke up."); return setTimeout(function(){ tgSay(chat,"Back one picture"+(wallCur&&wallCur.name?": "+wallCur.name+(wallCur.by?" · "+wallCur.by:""):".")); },900); }
+  if(a==="prevquote"){ B.front&&B.front(); if(!prevQuote()) return tgSay(chat,"That was the first one. It is still on screen:\n"+qCur.q+"\n"+qCur.by+"\n\n"+qCur.en); if(!PARTY.on) setLevel(1); return tgSay(chat,qCur.q+"\n"+qCur.by+"\n\n"+qCur.en); }
+  if(a==="lights"){ B.front&&B.front(); lights(u.x!=="off"); return tgSay(chat, u.x!=="off"?"Party lights on. Say \"lights off\" to stop.":"Lights off."); }
+  if(a==="lines"){ B.front&&B.front(); showLines(u.x, u.label||""); return; }
+  if(a==="clear"){ clearScreen(); return tgSay(chat,"Cleared."); }
+  if(a==="showphoto"){ if(!PHOTO.url) return tgSay(chat,"Send me a photo first."); B.front&&B.front(); photoShow(PHOTO.url, name, 90); return tgSay(chat,"On screen."); }
+  if(a==="game"){ if(u.x==="off"){ gameOff(); snakeOff(); return tgSay(chat,"Game over."); }
+    if(u.x==="snake"){ snakeOn(); return tgSay(chat,"Snake is on the TV. Steer with the arrows on the remote."); }
+    B.front&&B.front(); if(!PARTY.on) partyOn(); gameOn(); return tgSay(chat,"Word game on. Everyone texts a letter or the whole word here: "+partyLink()+"\nSay \"stop the game\" to end it."); }
+  if(a==="title"){ B.front&&B.front(); return findTitle(u.x, function(t){ tgSay(chat,t); }); }
+  if(a==="ytnext"){ if(YTS.i+1>=YTS.list.length) return tgSay(chat,"I have no other result. Tell me what to play."); var nv=YTS.list[++YTS.i]; playYT(nv.id); return tgSay(chat,"Playing: "+nv.title); }
+  if(a==="aboutpic"){ if(!wallCur) return tgSay(chat,"No picture on screen yet."); return tgSay(chat,wallCur.name+(wallCur.by?"\nBy "+wallCur.by:"")+(wallCur.desc?"\n\n"+wallCur.desc.slice(0,500):"")+(wallCur.page?"\n\n"+wallCur.page:"")); }
+  if(a==="kind"){ B.front&&B.front(); if(PARTY.on) partyOff(); CFG.wallKind=u.x; buildGallery(); setLevel(0); wallNext(); return tgSay(chat,"Gallery: "+u.x+". Ask me \"what is this picture?\" any time."); }
+  if(a==="quote"){ B.front&&B.front(); if(PARTY.on) partyOff(); setLevel(1); nextQuote(); return tgSay(chat,qCur.q+"\n"+qCur.by+"\n\n"+qCur.en); }
+  if(a==="level"){ B.front&&B.front(); if(PARTY.on) partyOff(); setLevel(LEVELS.indexOf(u.x));
+    if(u.x==="world"){ var st=topStories(); return tgSay(chat, st.length? st.map(function(n){ return n.src+"\n"+n.title+"\n"+n.link; }).join("\n\n") : "The news is on screen."); }
+    return tgSay(chat,"On screen."); }
+  if(a==="settings"){ B.settings(); return tgSay(chat,"Settings are open."); }
+  if(a==="amazon"){ var secs=Math.max(10,Math.min(1800,+u.x||180)); B.amazonHome(secs); return tgSay(chat,"Amazon's home for "+(secs<60?secs+" seconds":Math.round(secs/60)+" minutes")+". Casa Lobo comes back by itself, or say \"home\"."); }
+  if(a==="time") return tgSay(chat, CFG.home.n+" "+hm(CFG.home.tz)+"\n"+CFG.cities.map(function(c){ return c.n+" "+hm(c.tz); }).join("\n"));
+  if(a==="weather") return tgSay(chat, CFG.home.n+": "+(wxText||"no reading yet"));
+  if(a==="home"){ B.front&&B.front(); if(PARTY.on) partyOff(); else setLevel(1); return tgSay(chat,"Home."); }
+  tgSay(chat,"I didn't catch that one.\n\n"+TGHELP); }
+function tgMessage(m){ if(!m.from || m.from.is_bot) return; if(m.date && m.date < TG.born-90) return;
+  var from=m.from.id, chat=m.chat.id, name=guestName(m.from), text=String(m.text||"").trim().slice(0,400), t=text.toLowerCase();
+  var now=Date.now(); if(TG.last[from] && now-TG.last[from]<1200) return; TG.last[from]=now;
+  var owner=(from===CFG.tg.owner); if(owner){ name=CFG.name; TG.hold=Date.now(); }
+  if(!owner){ if(!PARTY.on){ tgSay(chat,"Casa Lobo is quiet right now. Come back when the party starts."); return; }
+    if(m.photo){ if(!PARTY.guests[from]){ PARTY.guests[from]=name; partyGreet(name); } return tgPhoto(m, name, 25, chat); }
+    if((m.voice||m.audio) && window.tgVoice) return tgVoice(m, chat, name); return tgGuest(chat, from, name, text, t); }
+  if(m.photo) return tgPhoto(m, name, 90, chat);
+  if((m.voice||m.audio) && window.tgVoice) return tgVoice(m, chat, name);
+  if(!text) return;
+  if(partyText(name, text, chat)) return;
+  var yid=ytId(text);
+  if(yid){ if(PARTY.on){ PARTY.queue.push({id:yid,name:name,title:"A song from "+name}); paintQueue(); tgSay(chat,"Queued. Say \"next song\" to play it."); return; }
+    playYT(yid); tgSay(chat,"Playing on the TV."); return; }
+  var u=understand(text), words=norm(text).split(" ").length;
+  /* short, sure commands act at once; anything longer, anything to play, and anything unclear goes to the language model, with the rule's reading as the fallback */
+  if(CFG.llmKey && B.claude && (u.a==="unknown" || u.a==="play" || words>4)) return askClaude(text, chat, name, u);
+  doAction(u, chat, name, text); }
+/* The language model: only the owner's own sentences reach it, and its answer is checked against the action list. */
+var LLMCB={};
+var LLMSYS="You are the brain of Casa Lobo, the custom home screen on "+CFG.name+"'s living-room TV in "+CFG.home.n+". "+CFG.name+" texts the TV from their phone in English or Spanish. Turn the message into actions on the TV.\n"+
+ "Reply with ONE JSON object and nothing else: {\"steps\":[{\"a\":ACTION,\"x\":ARGUMENT}],\"reply\":TEXT}. At most 4 steps, in order.\n"+
+ "Actions:\n"+
+ "open (x = one app name from the installed list)\n"+
+ "title (x = the name of a film or series; the TV finds which of his streaming services has it and opens it there. Use this for a specific film or series)\n"+
+ "play (x = a YouTube search query you write well, for MUSIC or a podcast to LISTEN to: a song, an artist, a mood. It starts playing NOW in the TV's own player, replacing what was on, and keeps going during games and menus. Include the artist when he names one; for background or party music prefer queries like 'upbeat dance party mix' that return long mixes)\n"+
+ "queue (x = a YouTube search query; adds it after what is playing instead of interrupting. Use when he says add, queue, after this, next up)\n"+
+ "video (x = a YouTube search query for something to WATCH: a talk, news, a video podcast, a how-to, a trailer. It plays full screen in the TV's own player)\n"+
+ "pause | resume | nextsong (skips to the next song) | prevsong | stopmusic\n"+
+ "player (x = open for the full music player screen with queue, search and playlists; hide to take the small now-playing box off the screen WITHOUT stopping the music; show to bring it back; full for full-screen video; audio for sound only; video to show the picture again)\n"+
+ "playlist (x = the name of one of his saved playlists or built-in mixes, plays it) | savelist (x = a name; saves what is playing plus the queue as a playlist)\n"+
+ "say (x = one text to show big on the TV for the room)\n"+
+ "lines (x = an array of 3 to 8 short texts YOU write, shown one after another on the TV: jokes, funny sentences, toasts, trivia, dares. Write them yourself, witty, clean, in the language he used)\n"+
+ "lights (x = soft, party, wild or off; colourful lights over the screen. soft is slow and calm, wild is fast and drastic)\n"+
+ "game (x = word for hangman, cards for prompt cards like Never have I ever, trivia for a phone quiz, charades, draw for draw-and-guess, snake, off to stop. NEVER send a game step for a game that is already running unless he asks to restart it: it would wipe the round)\n"+
+ "led (x = on, off, scan, a colour name such as red, warm, blue, purple, pink, cyan, white, or #rrggbb; the real LED strip under the TV)\n"+
+ "drink (x = on or off; drinking mode adds sip rules to the games)\n"+
+ "showphoto (shows again the last photo he sent) | clear (takes photo, texts and lights off the screen)\n"+
+ "kind (x = art, nature, cities or mix; wallpaper theme, shows the gallery) | nextpic | prevpic | aboutpic (tells him what the wallpaper is)\n"+
+ "quote (a new proverb or quote) | prevquote (the one before)\n"+
+ "level (x = world for news, watch for film and series picks, house for all apps and settings, gallery for the clean wallpaper)\n"+
+ "partyon | partyoff | partyhelp | nextsong (plays the next song in the party queue) | settings | amazon | time | weather | music | home | help\n"+
+ "The conversation so far is included: use it. If he corrects you ('I meant the one by NF'), redo the action with the correction applied to what he asked before.\n"+
+ "You cannot change how the TV itself is built (fonts, layouts, new features). If he suggests an improvement, thank him briefly and say the idea is noted for the next version; do not pretend to do it.\n"+
+ "Combine actions freely: 'get people dancing' is a say plus a play plus lights on. Do only what he asked: a request about the music never touches a game, and the other way round.\n"+
+ "Use steps:[] with only a reply when he asks a question you can answer yourself in a sentence or two, makes small talk, or asks for something the TV cannot do (it cannot change volume, brightness, power or HDMI input; say so briefly and suggest the remote).\n"+
+ "reply is optional. When there are steps, leave reply out (the TV confirms each step itself) unless you must explain something. Write it in the language of his message: English unless the message itself is in Spanish; a title or a name does not change the language. Short, warm, never more than two sentences. Never invent actions.";
+function askClaude(text, chat, name, fallback){ var id="llm:"+Date.now(); LLMCB[id]={chat:chat,name:name,text:text,fb:fallback};
+  var apps=APPS.filter(function(a){ return CFG.hidden.indexOf(a.pkg)<0; }).map(function(a){ return a.label; }).join(", ");
+  B.claude(id, CFG.llmKey, JSON.stringify({model:CFG.llmModel, max_tokens:700, system:LLMSYS+"\nApps installed: "+apps+".\nParty mode is "+(PARTY.on?"ON":"off")+". Word game "+(GAME.on?"ON":"off")+". Lights "+(document.body.classList.contains("lights")?"ON":"off")+". "+(PHOTO.url?"He sent a photo earlier. ":"")+(YTS.list.length?"Last YouTube result: "+YTS.list[YTS.i].title+". ":"")+(PG.on||SNAKE.on?"Game running now: "+(SNAKE.on?"snake":PG.on)+". ":"")+(MP.cur?"Music playing now: "+MP.cur.title+(MP.paused?" (paused)":"")+". ":"No music playing. ")+(window.mpLists?"Playlists: "+mpLists().join(", ")+". ":"")+"Now: "+new Date().toLocaleDateString("en-US",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:CFG.home.tz})+", "+CFG.home.n+" "+hm(CFG.home.tz)+CFG.cities.map(function(c){ return ", "+c.n+" "+hm(c.tz); }).join("")+". Weather: "+(wxText||"unknown")+".",
+    messages:TG.hist.slice(-8).concat([{role:"user",content:text}])}));
+  setTimeout(function(){ if(LLMCB[id]){ var c=LLMCB[id]; delete LLMCB[id]; doAction(c.fb, c.chat, c.name, c.text); } }, 22000); }
+var LLMOK={led:1,queue:1,player:1,playlist:1,savelist:1,prevsong:1,video:1,pause:1,resume:1,stopmusic:1,drink:1,title:1,ytnext:1,lines:1,lights:1,game:1,showphoto:1,clear:1,prevpic:1,prevquote:1,open:1,play:1,say:1,kind:1,nextpic:1,aboutpic:1,quote:1,level:1,partyon:1,partyoff:1,partyhelp:1,nextsong:1,settings:1,amazon:1,time:1,weather:1,music:1,home:1,help:1};
+function llmGot(id, code, txt){ var c=LLMCB[id]; if(!c) return; delete LLMCB[id];
+  try{ var j=JSON.parse(txt); if(code!==200) throw 0; var out=(j.content||[]).map(function(b){ return b.text||""; }).join(""), m=/\{[\s\S]*\}/.exec(out), r=JSON.parse(m[0]);
+    TG.hist.push({role:"user",content:c.text},{role:"assistant",content:m[0].slice(0,900)}); TG.hist=TG.hist.slice(-8);
+    var steps=(r.steps||[]).slice(0,4).filter(function(st){ return st && LLMOK[st.a]; }), did=0;
+    steps.forEach(function(st, i){ var u={a:st.a, x:st.x};
+      if(st.a==="open"){ u.x=appIn(norm(String(st.x||""))); if(!u.x) return; }
+      if(st.a==="kind" && !/^(art|nature|cities|mix)$/.test(st.x)) return;
+      if(st.a==="level" && LEVELS.indexOf(st.x)<0) return;
+      var strx={led:1,say:1,play:1,title:1,video:1,queue:1,playlist:1,savelist:1,player:1}; if(strx[st.a] && !st.x) return;
+      if(strx[st.a]) u.x=String(st.x).slice(0,200);
+      if(st.a==="player" && !/^(open|hide|show|full|audio|video)$/.test(u.x)) return;
+      if(st.a==="game" && st.x!=="off" && (PG.on===st.x || (st.x==="snake"&&SNAKE.on)) && !/restart|again|new (game|round)|start over/i.test(c.text)) return;
+      if(st.a==="lines"){ if(!Array.isArray(st.x)||!st.x.length) return; u.x=st.x.map(String); }
+      if(st.a==="lights") u.x=(/^(soft|party|wild|off)$/.test(st.x)?st.x:"party");
+      if(st.a==="game"){ if(!/^(word|cards|trivia|charades|draw|snake|off)$/.test(st.x)) return; }
+      did++; setTimeout(function(){ doAction(u, c.chat, c.name, c.text); }, i*1500); });
+    if(r.reply) tgSay(c.chat, String(r.reply).slice(0,600)); else if(!did) doAction(c.fb, c.chat, c.name, c.text);
+  }catch(e){ doAction(c.fb, c.chat, c.name, c.text); } }
+function tgGuest(chat, from, name, text, t){ var first=!PARTY.guests[from]; PARTY.guests[from]=name;
+  if(text && partyText(name, text, chat)){ if(first) partyGreet(name); return; }
+  if(first){ partyGreet(name); if(/^\/start/.test(t)||!text){ tgSay(chat,"Welcome to Casa Lobo, "+name+". Write something for the wall, or request a song: \"song Billie Jean\" or a YouTube link."); return; } }
+  if(/^\/start/.test(t)||!text) return;
+  var yid=ytId(text);
+  if(yid){ if(PARTY.queue.length>=30){ tgSay(chat,"The queue is full for now."); return; } PARTY.queue.push({id:yid,name:name,title:"A song from "+name}); paintQueue(); tgSay(chat,"Queued. "+CFG.name+" plays it from the remote."); return; }
+  if(/https?:\/\//.test(t)){ tgSay(chat,"Only YouTube links can be queued."); return; }
+  var sm=/^(?:song|play|put on|pon|ponme|cancion|canción|queue|request)[:\s]+(.{2,80})$/i.exec(text);
+  if(sm){ if(!CFG.ytKey){ tgSay(chat,"Share a YouTube link and I'll queue it."); return; } if(PARTY.queue.length>=30){ tgSay(chat,"The queue is full for now."); return; }
+    ytSearch(sm[1], function(r){ if(!r) return tgSay(chat,"I couldn't find that one."); PARTY.queue.push({id:r.id,name:name,title:r.title}); paintQueue(); tgSay(chat,"Queued: "+r.title); }, true); return; }
+  partyBubble(name, text.slice(0,140)); }
+
+/* ================= keys ================= */
+var DIR={ArrowRight:"right",ArrowLeft:"left",ArrowDown:"down",ArrowUp:"up"};
+document.addEventListener("keydown", function(e){ var k=e.key, d=DIR[k]; if(!d && k!=="Enter" && k!=="Escape" && k!=="Backspace") return; e.preventDefault();
+  if(PARTY.on || PG.on || SNAKE.on){ partyKey(d,k); return; }
+  if(overlay==="info"){ if(k==="Enter" && infoAct){ var a=infoAct; closeOv(); a(); } else if(!d) closeOv(); return; }
+  if(overlay==="all"){ if(d){ var n=geo(gridItems,gi,d); if(n>=0) gi=n; paintGrid(); } else if(k==="Enter"){ var t=gridItems[gi]; closeOv(); if(t) t.act(); } else closeOv(); return; }
+  if(k==="Escape"||k==="Backspace"){ if(L!==1) setLevel(1); return; }
+  var name=LEVELS[L];
+  if(name==="main"){
+    if(mainFocus==="ring"){ var n2=ORB.length;
+      if(d==="right") oi=(oi+1)%n2; else if(d==="left") oi=(oi-1+n2)%n2; else if(d==="up") mainFocus="quote"; else if(d==="down"){ setLevel(2); return; }
+      else if(k==="Enter"){ var c=ORB[oi]; if(c) c.act(); } }
+    else { if(d==="down") mainFocus="ring"; else if(d==="up"){ setLevel(0); return; } else if(d==="left"){ if(!prevQuote()) toast("This is the first one"); } else if(d==="right") nextQuote();
+      else if(k==="Enter" && qCur) openInfo(qCur.k, qCur.q, qCur.by+". "+qCur.en, "https://www.google.com/search?q="+encodeURIComponent(qCur.q+" "+qCur.by), "Scan to read more"); }
+    layoutOrbit(); return; }
+  if(name==="watch" && CFG.tmdbKey){ watchKey(d,k); return; }
+  var its=itemsByLevel[name]||[];
+  if(name==="gallery") galleryWake();
+  if(k==="Enter"){ var it=its[fi[name]]; if(it&&it.act) it.act(); return; }
+  var nx=its.length?geo(its,fi[name],d):-1;
+  if(nx>=0){ fi[name]=nx; paintItems(); return; }
+  if(d==="down") setLevel(L+1); else if(d==="up"){ if(name==="gallery") wallNext(); else setLevel(L-1); }
+});
+var rawKeys=[]; window.onRawKey=function(c){ if(!CFG.debugKeys) return; rawKeys.push(c); rawKeys=rawKeys.slice(-8); $("keys").textContent="keys "+rawKeys.join(" "); };
+
+/* ================= start ================= */
+function start(){
+  try{ APPS=JSON.parse(B.apps()); }catch(e){ APPS=[]; }
+  try{ JSON.parse(B.wallpapers()).forEach(function(u){ walls.push({u:u,kind:"mine",name:"",by:"",desc:"",page:""}); }); }catch(e){}
+  if(walls.length) wallStarted=true;
+  resolveApps(); buildOrbit(); tick(); nextQuote(); wallNext();
+  buildWorld(); buildWatch(); buildHouse(); buildClaude(); buildGallery();
+  weather(); loadFeeds(); loadArt(); loadWatch();
+  setInterval(tick,5000); setInterval(function(){ if(!(L===1&&mainFocus==="quote") && !overlay) nextQuote(); },120000);
+  setInterval(function(){ if(!overlay && !PARTY.on && !(LEVELS[L]==="gallery" && wPos<wHist.length-1 && Date.now()-wallTouched<60000)) wallNext(); }, CFG.wallSeconds*1000);
+  setInterval(function(){ if(PARTY.on) wallNext(); }, 20000);
+  tgStart();
+  setInterval(weather,20*60000); setInterval(loadFeeds,30*60000); setInterval(loadWatch,6*3600000);
+  window.addEventListener("resize",layoutOrbit);
+}
+window.onResumeHome=function(){ tick(); try{ var a=JSON.parse(B.apps()); if(a.length!==APPS.length){ APPS=a; resolveApps(); buildOrbit(); } }catch(e){} if(PARTY.on || (TG.hold && Date.now()-TG.hold<4000)) return; if(L!==1) setLevel(1); else { mainFocus="ring"; layoutOrbit(); } };
+</script>
+<script src="taste.js"></script>
+<script src="party.js"></script>
+<script src="player.js"></script>
+<script src="games2.js"></script>
+<script src="house.js"></script>
+<script>start();</script>
+</body>
+</html>

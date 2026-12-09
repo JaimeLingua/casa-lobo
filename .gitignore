@@ -1,0 +1,11 @@
+# Your keys and your signing keystore never go in git
+secrets/
+*.keystore
+*.jks
+.env
+config.json
+# Build output
+casa-lobo/out/
+*.apk
+*.idsig
+.DS_Store

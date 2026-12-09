@@ -1,0 +1,32 @@
+{
+  "name": "Alex",
+  "home": {"n": "New York", "tz": "America/New_York", "lat": 40.71, "lon": -74.01},
+  "cities": [{"n": "London", "tz": "Europe/London"}, {"n": "Tokyo", "tz": "Asia/Tokyo"}],
+
+  "tg": {
+    "token": "123456789:YOUR-BOT-TOKEN-FROM-BOTFATHER",
+    "owner": 111111111,
+    "bot": "YourTvBot"
+  },
+
+  "tmdbKey": "",
+  "ytKey": "",
+  "llmKey": "",
+  "llmModel": "claude-haiku-5-5",
+  "gemKey": "",
+  "gemModel": "gemini-2.5-flash",
+  "gemImg": "gemini-2.5-flash-image",
+  "gemMax": 30,
+
+  "morning": {"channel": "", "match": ""},
+
+  "tuya": {
+    "region": "us",
+    "id": "",
+    "secret": "",
+    "dev": "",
+    "ip": "",
+    "key": "",
+    "write": false
+  }
+}

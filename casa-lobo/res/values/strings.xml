@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Casa Lobo</string>
+    <string name="svc_name">Casa Lobo Home button</string>
+    <string name="svc_desc">Opens Casa Lobo when the Home button is pressed. Reads only which app is in front; it reads no screen content.</string>
+</resources>

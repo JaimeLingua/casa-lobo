@@ -63,8 +63,10 @@ public class HomeWatchService extends AccessibilityService {
         if (!AMAZON.equals(p)) {
             if (cls.toString().contains("Activity") && !p.equals("android") && !p.startsWith("com.android.systemui") && !p.contains(".ime")) { amazonHomeInFront = false; if (!p.equals(getPackageName())) h.removeCallbacks(redirect); }
             // Any real app coming to the front ends a deliberate visit to Amazon's home: the next Home press is ours again.
-            if (now < bypassUntil && !p.equals(getPackageName()) && !p.equals("android") && !p.startsWith("com.android.systemui")
-                    && !p.contains(".ime") && now - bypassSetAt > 3000) bypassUntil = 0;
+            // Only an Activity counts: Amazon's home plays row previews in an overlay window of another package
+            // (com.amazon.firebat), and that must not end the visit (2026-12-08: one arrow press sent Casa Lobo back).
+            if (now < bypassUntil && cls.toString().contains("Activity") && !p.equals(getPackageName()) && !p.equals("android")
+                    && !p.startsWith("com.android.systemui") && !p.contains(".ime") && now - bypassSetAt > 3000) bypassUntil = 0;
             return;
         }
         if (!cls.toString().contains("HomeActivity")) { if (cls.toString().contains("Activity")) { amazonHomeInFront = false; h.removeCallbacks(redirect); } return; }
